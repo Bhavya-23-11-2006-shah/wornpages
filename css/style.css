@@ -552,6 +552,7 @@ body::after {
 .page-night    { background: linear-gradient(145deg, #151522 0%, #231d30 60%, #30263c 100%); color: #ebdcf7; }
 .page-railway  { background: linear-gradient(165deg, #ece4dc 0%, #ded4c6 60%, #cebeac 100%); }
 .page-drop     { background: linear-gradient(155deg, #deecf5 0%, #cadfe9 60%, #b8d2de 100%); }
+.page-barefoot { background: linear-gradient(160deg, #eef3e7 0%, #dbe7cf 60%, #c8d9ba 100%); }
 
 /* THE POEM CARD */
 .poem-card {
@@ -640,6 +641,7 @@ body::after {
 .page-night .poem-tag    { background: rgba(150, 100, 200, 0.55); color: #fff; }
 .page-railway .poem-tag  { background: #7a6050; }
 .page-drop .poem-tag     { background: #305060; }
+.page-barefoot .poem-tag { background: #4b6b3f; }
 
 /* Poem Quick Interactive Toolstrip (Heart, Speak, Copy, Card, Margin Note) */
 .poem-toolbar {
@@ -704,6 +706,7 @@ body::after {
 .page-night .poem-title      { font-family: 'Dancing Script', cursive; font-weight: 700; color: #eddffc; }
 .page-railway .poem-title    { font-family: 'Kalam', cursive; font-weight: 700; color: #2a2018; }
 .page-drop .poem-title       { font-family: 'Satisfy', cursive; color: #153245; }
+.page-barefoot .poem-title   { font-family: 'Patrick Hand', cursive; color: #33452b; }
 
 /* Underline Divider */
 .title-underline {
@@ -721,6 +724,7 @@ body::after {
 .page-night .title-underline      { background: linear-gradient(90deg, #9070c0, transparent); }
 .page-railway .title-underline    { background: linear-gradient(90deg, #a08060, transparent); }
 .page-drop .title-underline       { background: linear-gradient(90deg, #5090b0, transparent); }
+.page-barefoot .title-underline   { background: linear-gradient(90deg, #7fa066, transparent); }
 
 /* STANZAS & TYPOGRAPHY */
 .stanza-group {
