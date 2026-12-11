@@ -36,6 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // State
   let currentViewMode = 'journey'; // 'journey' | 'book'
+  let activeFilter = 'all'; // current mood filter, used by Surprise Me
   let currentBookIndex = 0;
   let isStampModeActive = false;
   let activeUtterance = null;
@@ -116,6 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
       pill.classList.add('active');
 
       const filter = pill.dataset.filter;
+      if (filter !== 'fav') activeFilter = filter;
       if (filter === 'fav') {
         openFavoritesDrawer();
         return;
@@ -153,12 +155,18 @@ document.addEventListener('DOMContentLoaded', () => {
       btnJourneyMode.classList.remove('active');
       poemsScrollContainer.style.display = 'none';
       bookModeWrapper.classList.add('active');
+      const hashId = (location.hash.match(/^#book\/(.+)$/) || [])[1];
+      const hashIndex = hashId ? poemPages.findIndex(p => p.id === hashId) : -1;
+      if (hashIndex !== -1) currentBookIndex = hashIndex;
       renderBookPage();
     } else {
       btnJourneyMode.classList.add('active');
       btnBookMode.classList.remove('active');
       bookModeWrapper.classList.remove('active');
       poemsScrollContainer.style.display = 'block';
+      if (location.hash.startsWith('#book/')) {
+        history.replaceState(null, '', location.pathname + location.search);
+      }
       // Restore card visibility
       poemPages.forEach(p => {
         p.style.display = 'flex';
@@ -182,6 +190,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     bookViewport.innerHTML = '';
     const clone = poemToClone.cloneNode(true);
+    // A clone must not copy ids: duplicate ids break anchors and screen readers
+    clone.removeAttribute('id');
+    clone.dataset.poemId = poemToClone.id;
+    clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
     clone.style.display = 'flex';
     clone.style.minHeight = 'auto';
     clone.style.padding = '30px 10px';
@@ -204,6 +216,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (bookPageIndicator) {
       bookPageIndicator.textContent = `Page ${currentBookIndex + 1} of ${poemPages.length}`;
     }
+
+    // Keep the address bar shareable for this poem page
+    history.replaceState(null, '', `#book/${poemToClone.id}`);
   }
 
   if (bookPrevBtn) {
@@ -286,7 +301,7 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.setItem(STORAGE_FAVORITES, JSON.stringify(favorites));
 
     // Synchronize buttons across DOM
-    document.querySelectorAll(`.poem-page#${poemId} .tool-fav-btn, #bookViewport #${poemId} .tool-fav-btn`).forEach(btn => {
+    document.querySelectorAll(`.poem-page#${poemId} .tool-fav-btn, #bookViewport .poem-page[data-poem-id="${poemId}"] .tool-fav-btn`).forEach(btn => {
       btn.classList.toggle('liked', favorites.includes(poemId));
     });
 
@@ -353,11 +368,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const stanzas = Array.from(container.querySelectorAll('.stanza')).map(s => s.innerText.trim()).join('\n\n');
     const textToCopy = `"${title}"\n\n${stanzas}\n\n— wornpages ♡\nInstagram: https://www.instagram.com/wornp_ages/?__pwa=1`;
 
-    navigator.clipboard.writeText(textToCopy).then(() => {
-      showToast(`Copied "${title}" to clipboard!`);
-    }).catch(() => {
-      showToast('Could not copy text to clipboard');
-    });
+    // Older browsers and denied clipboard permission get a plain text-box copy
+    const fallbackCopy = () => {
+      const box = document.createElement('textarea');
+      box.value = textToCopy;
+      box.setAttribute('readonly', '');
+      box.style.cssText = 'position:fixed;top:-1000px;left:-1000px;opacity:0';
+      document.body.appendChild(box);
+      box.select();
+      box.setSelectionRange(0, box.value.length);
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+      document.body.removeChild(box);
+      showToast(ok ? `Copied "${title}" to clipboard!` : 'Could not copy text to clipboard');
+    };
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(textToCopy)
+        .then(() => showToast(`Copied "${title}" to clipboard!`))
+        .catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
   }
 
   // --- 6. Margin Notes System ---
@@ -647,8 +679,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const shuffleBtn = document.getElementById('shufflePoemBtn');
   if (shuffleBtn) {
     shuffleBtn.addEventListener('click', () => {
-      const randomIndex = Math.floor(Math.random() * poemPages.length);
-      const chosenPoem = poemPages[randomIndex];
+      const pool = activeFilter === 'all'
+        ? poemPages
+        : poemPages.filter(p => p.dataset.tag === activeFilter);
+      const chosenPoem = pool[Math.floor(Math.random() * pool.length)] || poemPages[0];
+      const randomIndex = poemPages.indexOf(chosenPoem);
 
       window.AmbientAudio.playPageTurnSound();
       showToast(`Shuffled to: "${chosenPoem.querySelector('.poem-title')?.innerText.trim()}" ✦`);
@@ -662,6 +697,28 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+
+  // --- 10b. Open a shared book page directly, e.g. #book/moon ---
+  const bookHashId = () => (location.hash.match(/^#book\/(.+)$/) || [])[1];
+
+  const openBookHash = () => {
+    const id = bookHashId();
+    if (!id) return false;
+    const index = poemPages.findIndex(p => p.id === id);
+    if (index === -1) return false;
+    currentBookIndex = index;
+    if (currentViewMode === 'book') {
+      renderBookPage();
+    } else {
+      setViewMode('book');
+    }
+    return true;
+  };
+
+  if (!openBookHash()) { /* stay on the cover */ }
+
+  // A shared link pasted while the page is already open must also work
+  window.addEventListener('hashchange', openBookHash);
 
   // --- 11. Toast Notice Helper ---
   let toastTimer = null;

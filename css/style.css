@@ -50,6 +50,35 @@ html {
   font-size: 16px;
 }
 
+/* Visible keyboard focus */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--rust);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Skip link for keyboard and screen reader users */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -80px;
+  z-index: 1002;
+  background: var(--ink);
+  color: var(--cream);
+  font-family: 'Caveat', cursive;
+  font-size: 19px;
+  padding: 8px 18px;
+  border-radius: 0 0 8px 8px;
+  text-decoration: none;
+  transition: top 0.2s ease;
+}
+.skip-link:focus {
+  top: 0;
+}
+
 body {
   background-color: var(--cream);
   color: var(--ink);
@@ -188,6 +217,8 @@ body::after {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
+  row-gap: 6px;
 }
 
 .action-btn {
@@ -243,7 +274,7 @@ body::after {
   to { opacity: 1; transform: translateY(0); }
 }
 
-.ambient-panel h4 {
+.ambient-panel .ambient-panel-title {
   font-family: 'Caveat', cursive;
   font-size: 19px;
   margin-bottom: 10px;
@@ -541,6 +572,7 @@ body::after {
   justify-content: center;
   padding: 90px 20px;
   position: relative;
+  overflow: hidden;
   transition: opacity 0.4s ease;
 }
 
@@ -1311,6 +1343,19 @@ body::after {
 @media (max-width: 650px) {
   .nav-container {
     flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  .header-actions {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .action-btn {
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+  .brand-badge {
+    font-size: 23px;
   }
   .filter-scroll-wrapper {
     order: 3;

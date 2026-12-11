@@ -11,6 +11,18 @@
   <meta property="og:title" content="wornpages — a poetry collection">
   <meta property="og:description" content="words that wander ♡ hearts that wonder. Seven heartfelt poems written in ink & feeling.">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://wornpages-six.vercel.app/">
+  <meta property="og:image" content="https://wornpages-six.vercel.app/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="wornpages — a poetry collection, written in ink and feeling">
+  <link rel="canonical" href="https://wornpages-six.vercel.app/">
+
+  <!-- Twitter / X preview -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="wornpages — a poetry collection">
+  <meta name="twitter:description" content="words that wander ♡ hearts that wonder. Seven poems written in ink & feeling.">
+  <meta name="twitter:image" content="https://wornpages-six.vercel.app/og-image.png">
 
   <!-- Favicon -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📖</text></svg>">
@@ -18,12 +30,14 @@
   <!-- Google Handwriting & Calligraphy Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Dancing+Script:wght@400;600;700&family=Indie+Flower&family=Kalam:wght@300;400;700&family=Nanum+Pen+Script&family=Patrick+Hand&family=Satisfy&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Dancing+Script:wght@400;600;700&family=Indie+Flower&family=Kalam:wght@400;700&family=Nanum+Pen+Script&family=Patrick+Hand&family=Satisfy&display=swap" rel="stylesheet">
 
   <!-- Custom Stylesheet -->
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
+  <a href="#poemsScrollContainer" class="skip-link">Skip to the poems</a>
 
   <!-- Top Reading Progress Indicator -->
   <div class="reading-progress-bar" id="readingProgressBar"></div>
@@ -78,10 +92,10 @@
 
     <!-- Ambient Soundscape Controller Dropdown -->
     <div class="ambient-panel" id="ambientPanel">
-      <h4>
+      <div class="ambient-panel-title" id="ambientPanelTitle">
         <span>🌧️ Ambient Soundscape</span>
         <span style="font-size:12px;opacity:0.7">Real-time Audio</span>
-      </h4>
+      </div>
       <div class="sound-toggle-group">
         <div class="sound-row">
           <label><input type="checkbox" id="rainCheck" checked class="sound-track-toggle" data-channel="rain"> 🌧️ Rain</label>
@@ -148,6 +162,14 @@
   <!-- =========================================================================
        VIEW MODE 1: CONTINUOUS SCROLL JOURNEY
        ========================================================================= -->
+  <!--
+    HOW TO ADD A POEM (5 places, keep the ids and tags in step):
+      1. Add a pill in .filter-scroll-wrapper:  <button class="filter-pill" data-filter="mood">08. Title</button>
+      2. Copy the last <article class="poem-page page-..."> block and change id, data-tag, poem-tag, title, stanzas and .sig
+      3. Add its colour rules in css/style.css (.page-... .poem-title, .poem-tag, .title-underline)
+      4. Add a footer link:  <a href="#id">08. Title</a>
+      5. Update the stats line (.stats-counter) and the og:description count
+  -->
   <main class="poems-container" id="poemsScrollContainer">
 
     <!-- ────────────── POEM 1: LOVE = EARBUD ────────────── -->
@@ -172,10 +194,10 @@
         <div class="poem-header-meta">
           <span class="poem-tag">01 / love</span>
           <div class="poem-toolbar">
-            <button class="tool-icon-btn tool-fav-btn" title="Save to bookmarks">♡</button>
-            <button class="tool-icon-btn tool-speech-btn" title="Read poem aloud">🗣️</button>
-            <button class="tool-icon-btn tool-card-btn" title="Create aesthetic poem card image">🖼️</button>
-            <button class="tool-icon-btn tool-copy-btn" title="Copy poem text">📋</button>
+            <button class="tool-icon-btn tool-fav-btn" title="Save to bookmarks" aria-label="Save this poem to your bookmarks">♡</button>
+            <button class="tool-icon-btn tool-speech-btn" title="Read poem aloud" aria-label="Read this poem aloud">🗣️</button>
+            <button class="tool-icon-btn tool-card-btn" title="Create aesthetic poem card image" aria-label="Create a poem card image">🖼️</button>
+            <button class="tool-icon-btn tool-copy-btn" title="Copy poem text" aria-label="Copy this poem text">📋</button>
           </div>
         </div>
 
@@ -263,10 +285,10 @@
         <div class="poem-header-meta">
           <span class="poem-tag">02 / math of feeling</span>
           <div class="poem-toolbar">
-            <button class="tool-icon-btn tool-fav-btn" title="Save to bookmarks">♡</button>
-            <button class="tool-icon-btn tool-speech-btn" title="Read poem aloud">🗣️</button>
-            <button class="tool-icon-btn tool-card-btn" title="Create aesthetic poem card image">🖼️</button>
-            <button class="tool-icon-btn tool-copy-btn" title="Copy poem text">📋</button>
+            <button class="tool-icon-btn tool-fav-btn" title="Save to bookmarks" aria-label="Save this poem to your bookmarks">♡</button>
+            <button class="tool-icon-btn tool-speech-btn" title="Read poem aloud" aria-label="Read this poem aloud">🗣️</button>
+            <button class="tool-icon-btn tool-card-btn" title="Create aesthetic poem card image" aria-label="Create a poem card image">🖼️</button>
+            <button class="tool-icon-btn tool-copy-btn" title="Copy poem text" aria-label="Copy this poem text">📋</button>
           </div>
         </div>
 
@@ -347,10 +369,10 @@
         <div class="poem-header-meta">
           <span class="poem-tag">03 / night sky</span>
           <div class="poem-toolbar">
-            <button class="tool-icon-btn tool-fav-btn" title="Save to bookmarks">♡</button>
-            <button class="tool-icon-btn tool-speech-btn" title="Read poem aloud">🗣️</button>
-            <button class="tool-icon-btn tool-card-btn" title="Create aesthetic poem card image">🖼️</button>
-            <button class="tool-icon-btn tool-copy-btn" title="Copy poem text">📋</button>
+            <button class="tool-icon-btn tool-fav-btn" title="Save to bookmarks" aria-label="Save this poem to your bookmarks">♡</button>
+            <button class="tool-icon-btn tool-speech-btn" title="Read poem aloud" aria-label="Read this poem aloud">🗣️</button>
+            <button class="tool-icon-btn tool-card-btn" title="Create aesthetic poem card image" aria-label="Create a poem card image">🖼️</button>
+            <button class="tool-icon-btn tool-copy-btn" title="Copy poem text" aria-label="Copy this poem text">📋</button>
           </div>
         </div>
 
@@ -426,10 +448,10 @@
         <div class="poem-header-meta">
           <span class="poem-tag">04 / duality</span>
           <div class="poem-toolbar">
-            <button class="tool-icon-btn tool-fav-btn" title="Save to bookmarks">♡</button>
-            <button class="tool-icon-btn tool-speech-btn" title="Read poem aloud">🗣️</button>
-            <button class="tool-icon-btn tool-card-btn" title="Create aesthetic poem card image">🖼️</button>
-            <button class="tool-icon-btn tool-copy-btn" title="Copy poem text">📋</button>
+            <button class="tool-icon-btn tool-fav-btn" title="Save to bookmarks" aria-label="Save this poem to your bookmarks">♡</button>
+            <button class="tool-icon-btn tool-speech-btn" title="Read poem aloud" aria-label="Read this poem aloud">🗣️</button>
+            <button class="tool-icon-btn tool-card-btn" title="Create aesthetic poem card image" aria-label="Create a poem card image">🖼️</button>
+            <button class="tool-icon-btn tool-copy-btn" title="Copy poem text" aria-label="Copy this poem text">📋</button>
           </div>
         </div>
 
@@ -495,10 +517,10 @@
         <div class="poem-header-meta">
           <span class="poem-tag">05 / loyalty</span>
           <div class="poem-toolbar">
-            <button class="tool-icon-btn tool-fav-btn" title="Save to bookmarks">♡</button>
-            <button class="tool-icon-btn tool-speech-btn" title="Read poem aloud">🗣️</button>
-            <button class="tool-icon-btn tool-card-btn" title="Create aesthetic poem card image">🖼️</button>
-            <button class="tool-icon-btn tool-copy-btn" title="Copy poem text">📋</button>
+            <button class="tool-icon-btn tool-fav-btn" title="Save to bookmarks" aria-label="Save this poem to your bookmarks">♡</button>
+            <button class="tool-icon-btn tool-speech-btn" title="Read poem aloud" aria-label="Read this poem aloud">🗣️</button>
+            <button class="tool-icon-btn tool-card-btn" title="Create aesthetic poem card image" aria-label="Create a poem card image">🖼️</button>
+            <button class="tool-icon-btn tool-copy-btn" title="Copy poem text" aria-label="Copy this poem text">📋</button>
           </div>
         </div>
 
@@ -574,10 +596,10 @@
         <div class="poem-header-meta">
           <span class="poem-tag">06 / perspective</span>
           <div class="poem-toolbar">
-            <button class="tool-icon-btn tool-fav-btn" title="Save to bookmarks">♡</button>
-            <button class="tool-icon-btn tool-speech-btn" title="Read poem aloud">🗣️</button>
-            <button class="tool-icon-btn tool-card-btn" title="Create aesthetic poem card image">🖼️</button>
-            <button class="tool-icon-btn tool-copy-btn" title="Copy poem text">📋</button>
+            <button class="tool-icon-btn tool-fav-btn" title="Save to bookmarks" aria-label="Save this poem to your bookmarks">♡</button>
+            <button class="tool-icon-btn tool-speech-btn" title="Read poem aloud" aria-label="Read this poem aloud">🗣️</button>
+            <button class="tool-icon-btn tool-card-btn" title="Create aesthetic poem card image" aria-label="Create a poem card image">🖼️</button>
+            <button class="tool-icon-btn tool-copy-btn" title="Copy poem text" aria-label="Copy this poem text">📋</button>
           </div>
         </div>
 
@@ -666,10 +688,10 @@
         <div class="poem-header-meta">
           <span class="poem-tag">07 / truth</span>
           <div class="poem-toolbar">
-            <button class="tool-icon-btn tool-fav-btn" title="Save to bookmarks">♡</button>
-            <button class="tool-icon-btn tool-speech-btn" title="Read poem aloud">🗣️</button>
-            <button class="tool-icon-btn tool-card-btn" title="Create aesthetic poem card image">🖼️</button>
-            <button class="tool-icon-btn tool-copy-btn" title="Copy poem text">📋</button>
+            <button class="tool-icon-btn tool-fav-btn" title="Save to bookmarks" aria-label="Save this poem to your bookmarks">♡</button>
+            <button class="tool-icon-btn tool-speech-btn" title="Read poem aloud" aria-label="Read this poem aloud">🗣️</button>
+            <button class="tool-icon-btn tool-card-btn" title="Create aesthetic poem card image" aria-label="Create a poem card image">🖼️</button>
+            <button class="tool-icon-btn tool-copy-btn" title="Copy poem text" aria-label="Copy this poem text">📋</button>
           </div>
         </div>
 
