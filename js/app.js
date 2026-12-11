@@ -79,8 +79,10 @@ document.addEventListener('DOMContentLoaded', () => {
       ambientPanel.classList.toggle('open');
       const isPlaying = window.AmbientAudio.toggle();
       ambientToggleBtn.classList.toggle('active', isPlaying);
-      ambientToggleBtn.innerHTML = isPlaying ? '<span>🎵</span> Soundscape: ON' : '<span>🎧</span> Ambient Sound';
-      showToast(isPlaying ? 'Ambient soundscape started (Rain, Vinyl, Chords)' : 'Ambient sound paused');
+      ambientToggleBtn.innerHTML = isPlaying
+        ? '<span>🎵</span> <span class="btn-label">Soundscape: ON</span>'
+        : '<span>🎧</span> <span class="btn-label">Ambient Sound</span>';
+      showToast(isPlaying ? 'Ambient sound started — it follows the poem you read' : 'Ambient sound paused');
     });
 
     document.addEventListener('click', (e) => {
@@ -110,6 +112,68 @@ document.addEventListener('DOMContentLoaded', () => {
     if (masterSlider) masterSlider.addEventListener('input', (e) => window.AmbientAudio.setVolume('master', e.target.value));
   }
 
+  // --- 2b. The ambience follows the poem on screen ---
+  let activeMoodId = 'default';
+
+  function applyMood(tag) {
+    const next = tag || 'default';
+    if (next === activeMoodId) return;
+    activeMoodId = next;
+
+    // The whole page takes the colour of this poem (see body[data-mood] in the CSS)
+    document.body.dataset.mood = next;
+
+    syncThemeColor();
+
+    if (window.AmbientAudio && typeof window.AmbientAudio.setMood === 'function') {
+      window.AmbientAudio.setMood(next);
+    }
+
+    const label = document.getElementById('ambientMoodLabel');
+    if (label && window.AmbientAudio) label.textContent = window.AmbientAudio.getMoodLabel(next);
+  }
+
+  // The phone browser bar follows the page colour
+  function syncThemeColor() {
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (!themeMeta) return;
+    const accent = getComputedStyle(document.body).getPropertyValue('--mood-accent').trim();
+    if (accent) themeMeta.setAttribute('content', accent);
+  }
+
+  // Show the cover mood before any poem is on screen
+  document.body.dataset.mood = 'default';
+  syncThemeColor();
+  const initialMoodLabel = document.getElementById('ambientMoodLabel');
+  if (initialMoodLabel && window.AmbientAudio) {
+    initialMoodLabel.textContent = window.AmbientAudio.getMoodLabel('default');
+  }
+
+  // The poem that crosses the middle of the screen owns the sound
+  function poemMoodFromScroll() {
+    if (currentViewMode !== 'journey') return;
+    const middle = window.innerHeight / 2;
+    const current = poemPages.find(page => {
+      if (page.style.display === 'none') return false;
+      const rect = page.getBoundingClientRect();
+      return rect.top <= middle && rect.bottom >= middle;
+    });
+    applyMood(current ? current.dataset.tag : 'default');
+  }
+
+  let moodScrollTimer = null;
+  function queueMoodFromScroll() {
+    if (moodScrollTimer) return;
+    moodScrollTimer = setTimeout(() => {
+      moodScrollTimer = null;
+      poemMoodFromScroll();
+    }, 120);
+  }
+
+  window.addEventListener('scroll', queueMoodFromScroll, { passive: true });
+  window.addEventListener('resize', queueMoodFromScroll);
+  poemMoodFromScroll();
+
   // --- 3. Tag & Mood Filtering ---
   filterPills.forEach(pill => {
     pill.addEventListener('click', () => {
@@ -118,6 +182,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const filter = pill.dataset.filter;
       if (filter !== 'fav') activeFilter = filter;
+      if (filter !== 'all' && filter !== 'fav') applyMood(filter);
       if (filter === 'fav') {
         openFavoritesDrawer();
         return;
@@ -153,16 +218,26 @@ document.addEventListener('DOMContentLoaded', () => {
     if (mode === 'book') {
       btnBookMode.classList.add('active');
       btnJourneyMode.classList.remove('active');
+      document.body.classList.add('book-mode');
       poemsScrollContainer.style.display = 'none';
       bookModeWrapper.classList.add('active');
       const hashId = (location.hash.match(/^#book\/(.+)$/) || [])[1];
       const hashIndex = hashId ? poemPages.findIndex(p => p.id === hashId) : -1;
       if (hashIndex !== -1) currentBookIndex = hashIndex;
       renderBookPage();
+      // The reader comes into view, not the cover. Wait one tick so the new
+      // layout is ready, then jump straight to it.
+      setTimeout(() => {
+        const top = bookModeWrapper.getBoundingClientRect().top + window.scrollY - 90;
+        window.scrollTo({ top, behavior: 'instant' });
+      }, 60);
     } else {
       btnJourneyMode.classList.add('active');
       btnBookMode.classList.remove('active');
+      document.body.classList.remove('book-mode');
       bookModeWrapper.classList.remove('active');
+      // Drop the hidden book page so the journey keeps one copy of each poem
+      if (bookViewport) bookViewport.innerHTML = '';
       poemsScrollContainer.style.display = 'block';
       if (location.hash.startsWith('#book/')) {
         history.replaceState(null, '', location.pathname + location.search);
@@ -173,6 +248,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const card = p.querySelector('.poem-card');
         if (card) card.classList.add('visible');
       });
+      // The page colour and sound go back to the poem on screen
+      poemMoodFromScroll();
+      // Start the journey at the top of the collection
+      setTimeout(() => {
+        const bar = document.querySelector('.view-mode-bar');
+        if (bar) {
+          const top = bar.getBoundingClientRect().top + window.scrollY - 90;
+          window.scrollTo({ top, behavior: 'instant' });
+        }
+      }, 60);
     }
   }
 
@@ -181,12 +266,16 @@ document.addEventListener('DOMContentLoaded', () => {
     btnBookMode.addEventListener('click', () => setViewMode('book'));
   }
 
-  function renderBookPage() {
+  // direction: 1 = next page (turns from the right), -1 = previous page, 0 = no turn
+  function renderBookPage(direction = 0) {
     if (!bookViewport) return;
     window.AmbientAudio.playPageTurnSound();
 
     const poemToClone = poemPages[currentBookIndex];
     if (!poemToClone) return;
+
+    // The air changes with the page, never with the scroll
+    applyMood(poemToClone.dataset.tag);
 
     bookViewport.innerHTML = '';
     const clone = poemToClone.cloneNode(true);
@@ -195,8 +284,6 @@ document.addEventListener('DOMContentLoaded', () => {
     clone.dataset.poemId = poemToClone.id;
     clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
     clone.style.display = 'flex';
-    clone.style.minHeight = 'auto';
-    clone.style.padding = '30px 10px';
 
     const card = clone.querySelector('.poem-card');
     if (card) {
@@ -209,6 +296,13 @@ document.addEventListener('DOMContentLoaded', () => {
     renderMarginNotesUI(clone, poemToClone.id);
 
     bookViewport.appendChild(clone);
+
+    // Swing the new page in like paper, but only when the reader turns a page
+    bookViewport.classList.remove('flip-next', 'flip-prev');
+    if (direction !== 0) {
+      void bookViewport.offsetWidth; // let the browser restart the animation
+      bookViewport.classList.add(direction > 0 ? 'flip-next' : 'flip-prev');
+    }
 
     // Update buttons & counter
     if (bookPrevBtn) bookPrevBtn.disabled = currentBookIndex === 0;
@@ -225,7 +319,7 @@ document.addEventListener('DOMContentLoaded', () => {
     bookPrevBtn.addEventListener('click', () => {
       if (currentBookIndex > 0) {
         currentBookIndex--;
-        renderBookPage();
+        renderBookPage(-1);
       }
     });
   }
@@ -234,7 +328,7 @@ document.addEventListener('DOMContentLoaded', () => {
     bookNextBtn.addEventListener('click', () => {
       if (currentBookIndex < poemPages.length - 1) {
         currentBookIndex++;
-        renderBookPage();
+        renderBookPage(1);
       }
     });
   }
@@ -244,10 +338,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (currentViewMode === 'book') {
       if (e.key === 'ArrowLeft' && currentBookIndex > 0) {
         currentBookIndex--;
-        renderBookPage();
+        renderBookPage(-1);
       } else if (e.key === 'ArrowRight' && currentBookIndex < poemPages.length - 1) {
         currentBookIndex++;
-        renderBookPage();
+        renderBookPage(1);
       }
     }
   });
@@ -301,8 +395,10 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.setItem(STORAGE_FAVORITES, JSON.stringify(favorites));
 
     // Synchronize buttons across DOM
+    const isLiked = favorites.includes(poemId);
     document.querySelectorAll(`.poem-page#${poemId} .tool-fav-btn, #bookViewport .poem-page[data-poem-id="${poemId}"] .tool-fav-btn`).forEach(btn => {
-      btn.classList.toggle('liked', favorites.includes(poemId));
+      btn.classList.toggle('liked', isLiked);
+      btn.setAttribute('aria-label', isLiked ? 'Remove from favorites' : 'Add to favorites');
     });
 
     updateFavCountBadge();
@@ -366,7 +462,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function copyPoemText(container) {
     const title = container.querySelector('.poem-title')?.innerText.trim() || 'Poem';
     const stanzas = Array.from(container.querySelectorAll('.stanza')).map(s => s.innerText.trim()).join('\n\n');
-    const textToCopy = `"${title}"\n\n${stanzas}\n\n— wornpages ♡\nInstagram: https://www.instagram.com/wornp_ages/?__pwa=1`;
+    const textToCopy = `"${title}"\n\n${stanzas}\n\n— wornpages ♡\nInstagram: https://www.instagram.com/wornp_ages/`;
 
     // Older browsers and denied clipboard permission get a plain text-box copy
     const fallbackCopy = () => {
@@ -416,6 +512,8 @@ document.addEventListener('DOMContentLoaded', () => {
         delBtn.onclick = () => {
           notes.splice(noteIndex, 1);
           marginNotes[poemId] = notes;
+          // Do not keep an empty list behind
+          if (notes.length === 0) delete marginNotes[poemId];
           localStorage.setItem(STORAGE_NOTES, JSON.stringify(marginNotes));
           renderMarginNotesUI(container, poemId);
           showToast('Margin note removed');
@@ -444,82 +542,240 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // --- 7. Canvas Aesthetic Poem Card Exporter ---
+  // One soft colour set per poem, so the card feels like the poem page
+  const CARD_COLOURS = {
+    default: { glow: '#f7e6d8', accent: '#b06a5a', ink: '#43342a' },
+    love:    { glow: '#f7dfe1', accent: '#c07a86', ink: '#43302f' },
+    math:    { glow: '#eae3f7', accent: '#8368b0', ink: '#372f47' },
+    moon:    { glow: '#e4eaf9', accent: '#667fc0', ink: '#2e3752' },
+    night:   { glow: '#e9e2f4', accent: '#6b5a94', ink: '#332c45' },
+    railway: { glow: '#f2e7d8', accent: '#8a6f52', ink: '#3d3126' },
+    drop:    { glow: '#e2eff7', accent: '#4c8aa8', ink: '#283c4a' },
+    truth:   { glow: '#f6e6d5', accent: '#a1583a', ink: '#432e22' }
+  };
+
   function openCardGenerator(container) {
     if (!cardModal) return;
     const title = container.querySelector('.poem-title')?.innerText.trim() || 'wornpages';
     const stanzas = Array.from(container.querySelectorAll('.stanza')).map(s => s.innerText.trim());
-    const excerpt = stanzas.slice(0, 2).join('\n\n'); // top 2 stanzas for neat card
 
-    drawCanvasCard(title, excerpt);
+    drawCanvasCard(title, stanzas, container.dataset.tag);
+    cardModal.dataset.title = title; // used for the download file name
     cardModal.classList.add('open');
+    const closeBtn = cardModal.querySelector('.modal-close-btn');
+    if (closeBtn) closeBtn.focus();
   }
 
-  function drawCanvasCard(title, excerpt) {
+  function drawCanvasCard(title, stanzas, tag) {
     const canvas = document.getElementById('poemCanvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
 
-    canvas.width = 600;
-    canvas.height = 700;
+    // 4:5 size, the shape Instagram and most phones like
+    const W = 1080;
+    const H = 1350;
+    canvas.width = W;
+    canvas.height = H;
 
-    // Background Polaroid parchment
-    ctx.fillStyle = '#f7efe2';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const mood = CARD_COLOURS[tag] || CARD_COLOURS.default;
 
-    // Subtle paper borders
-    ctx.strokeStyle = '#c9a882';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(20, 20, 560, 660);
+    // Soft paper sky
+    const sky = ctx.createLinearGradient(0, 0, W, H);
+    sky.addColorStop(0, '#fffaf3');
+    sky.addColorStop(0.55, mood.glow);
+    sky.addColorStop(1, '#fdf3e6');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
 
-    // Decorative tape on top
-    ctx.fillStyle = 'rgba(255, 230, 130, 0.75)';
+    const glow = ctx.createRadialGradient(W * 0.22, H * 0.1, 30, W * 0.22, H * 0.1, W * 0.95);
+    glow.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+    glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    // Paper grain
+    for (let i = 0; i < 1500; i++) {
+      ctx.fillStyle = `rgba(120, 90, 60, ${Math.random() * 0.05})`;
+      ctx.fillRect(Math.random() * W, Math.random() * H, 2, 2);
+    }
+
+    // A few tiny stars in the sky
+    ctx.fillStyle = mood.accent;
+    for (let i = 0; i < 9; i++) {
+      const sx = 40 + Math.random() * (W - 80);
+      const sy = 30 + Math.random() * (H - 60);
+      if (sx > 60 && sx < W - 60 && sy > 60 && sy < H - 60) continue;
+      ctx.globalAlpha = 0.25 + Math.random() * 0.3;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 3 + Math.random() * 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // The polaroid itself
+    const px = 90, py = 80, pw = 900, ph = 1210;
     ctx.save();
-    ctx.translate(300, 15);
-    ctx.rotate(-0.03);
-    ctx.fillRect(-45, 0, 90, 22);
+    ctx.shadowColor = 'rgba(90, 60, 40, 0.22)';
+    ctx.shadowBlur = 50;
+    ctx.shadowOffsetY = 26;
+    roundRect(ctx, px, py, pw, ph, 12);
+    ctx.fillStyle = '#fffdf9';
+    ctx.fill();
     ctx.restore();
 
-    // Title
-    ctx.fillStyle = '#2b1f17';
-    ctx.font = 'bold 36px "Dancing Script", cursive, Georgia';
-    ctx.textAlign = 'center';
-    ctx.fillText(title, 300, 100);
+    // Washi tape over the top edge
+    ctx.save();
+    ctx.translate(px + pw / 2, py - 6);
+    ctx.rotate(-0.035);
+    ctx.fillStyle = 'rgba(255, 232, 150, 0.8)';
+    ctx.fillRect(-115, -26, 230, 52);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.fillRect(-115, -26, 230, 8);
+    ctx.restore();
 
-    // Underline
-    ctx.strokeStyle = '#af5d3c';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(220, 115);
-    ctx.lineTo(380, 115);
+    // Photo area
+    const ix = px + 46, iy = py + 46, iw = pw - 92, ih = 860;
+    roundRect(ctx, ix, iy, iw, ih, 6);
+    const photo = ctx.createLinearGradient(ix, iy, ix, iy + ih);
+    photo.addColorStop(0, '#fffdf8');
+    photo.addColorStop(1, mood.glow);
+    ctx.fillStyle = photo;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(150, 115, 85, 0.18)';
+    ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // Body Text
-    ctx.fillStyle = '#44352a';
-    ctx.font = '20px "Patrick Hand", "Kalam", cursive, Georgia';
-    ctx.textAlign = 'left';
+    // Ruled lines, like the site paper
+    ctx.save();
+    ctx.beginPath();
+    roundRect(ctx, ix, iy, iw, ih, 6);
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(120, 90, 60, 0.06)';
+    ctx.lineWidth = 1.5;
+    for (let ly = iy + 62; ly < iy + ih; ly += 62) {
+      ctx.beginPath();
+      ctx.moveTo(ix, ly);
+      ctx.lineTo(ix + iw, ly);
+      ctx.stroke();
+    }
+    ctx.restore();
 
-    const lines = wrapText(ctx, excerpt, 480);
-    let startY = 175;
+    // Small heart at the top corner
+    drawHeart(ctx, ix + iw - 78, iy + 82, 42, mood.accent, 0.55);
+
+    // Little volume tag
+    ctx.textAlign = 'left';
+    ctx.fillStyle = mood.accent;
+    ctx.font = '600 30px "Caveat", cursive';
+    ctx.fillText('vol. 01', ix + 62, iy + 82);
+
+    // Title, shrunk until it fits
+    ctx.textAlign = 'center';
+    ctx.fillStyle = mood.ink;
+    let titleSize = 72;
+    ctx.font = `700 ${titleSize}px "Dancing Script", cursive`;
+    while (ctx.measureText(title).width > iw - 150 && titleSize > 40) {
+      titleSize -= 2;
+      ctx.font = `700 ${titleSize}px "Dancing Script", cursive`;
+    }
+    // As many stanzas as the page can hold
+    const bodySize = 35;
+    const lineH = 54;
+    const maxWidth = iw - 160;
+    const contentTop = iy + 110;
+    const contentBottom = iy + ih - 96;
+    const maxLines = Math.max(3, Math.floor((contentBottom - contentTop - 220) / lineH));
+
+    ctx.font = `${bodySize}px "Patrick Hand", cursive`;
+    const lines = fitStanzas(ctx, stanzas, maxWidth, maxLines);
+
+    // Title, underline and poem sit together in the middle of the photo
+    const blockHeight = 130 + lines.length * lineH;
+    const startY = contentTop + Math.max(0, (contentBottom - contentTop - blockHeight) / 2);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = mood.ink;
+    ctx.font = `700 ${titleSize}px "Dancing Script", cursive`;
+    ctx.fillText(title, ix + iw / 2, startY + 82);
+
+    // Hand drawn underline
+    const uy = startY + 112;
+    const uw = Math.min(300, ctx.measureText(title).width * 0.85);
+    ctx.strokeStyle = mood.accent;
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(ix + iw / 2 - uw / 2, uy);
+    ctx.quadraticCurveTo(ix + iw / 2, uy + 14, ix + iw / 2 + uw / 2, uy);
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = mood.ink;
+    ctx.font = `${bodySize}px "Patrick Hand", cursive`;
+    let y = startY + 130 + lineH * 0.7;
     lines.forEach(line => {
-      ctx.fillText(line, 60, startY);
-      startY += 30;
+      ctx.fillText(line, ix + 80, y);
+      y += lineH;
     });
 
-    // Signature stamp
-    ctx.fillStyle = '#af5d3c';
-    ctx.font = 'bold 24px "Caveat", cursive';
-    ctx.textAlign = 'right';
-    ctx.fillText('— wornpages ♡', 530, 626);
+    // Cute divider at the foot of the photo
+    ctx.textAlign = 'center';
+    ctx.fillStyle = mood.accent;
+    ctx.globalAlpha = 0.7;
+    ctx.font = '34px "Caveat", cursive';
+    ctx.fillText('· · ·  ♡  · · ·', ix + iw / 2, iy + ih - 46);
+    ctx.globalAlpha = 1;
 
-    // Instagram watermark
-    ctx.fillStyle = '#7a5a40';
-    ctx.font = '16px "Caveat", cursive';
-    ctx.fillText('ig: @wornp_ages', 530, 646);
+    // Polaroid caption
+    ctx.textAlign = 'center';
+    ctx.fillStyle = mood.accent;
+    ctx.font = '600 54px "Caveat", cursive';
+    ctx.fillText('a poem by wornpages ♡', px + pw / 2, iy + ih + 108);
 
-    // Date watermark
-    ctx.fillStyle = '#9a806a';
-    ctx.font = '13px monospace';
-    ctx.fillText(new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), 530, 664);
+    drawHeart(ctx, px + pw / 2 - 210, iy + ih + 96, 22, mood.accent, 0.7);
+
+    ctx.fillStyle = 'rgba(94, 76, 58, 0.7)';
+    ctx.font = '34px "Caveat", cursive';
+    ctx.fillText('ig: @wornp_ages', px + pw / 2, iy + ih + 160);
+
+    ctx.fillStyle = 'rgba(94, 76, 58, 0.45)';
+    ctx.font = '26px "Patrick Hand", cursive';
+    ctx.fillText(new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), px + pw / 2, iy + ih + 204);
+  }
+
+  // Use the most stanzas that fit, and never more lines than the page can hold
+  function fitStanzas(ctx, stanzas, maxWidth, maxLines) {
+    for (let count = stanzas.length; count >= 2; count--) {
+      const lines = wrapText(ctx, stanzas.slice(0, count).join('\n\n'), maxWidth);
+      if (lines.length <= maxLines) return lines;
+    }
+    const first = wrapText(ctx, stanzas[0] || '', maxWidth);
+    return first.slice(0, maxLines);
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawHeart(ctx, x, y, size, colour, alpha = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size / 100, size / 100);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.moveTo(0, 32);
+    ctx.bezierCurveTo(-58, -8, -30, -58, 0, -25);
+    ctx.bezierCurveTo(30, -58, 58, -8, 0, 32);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
   }
 
   function wrapText(ctx, text, maxWidth) {
@@ -557,7 +813,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const canvas = document.getElementById('poemCanvas');
       if (!canvas) return;
       const link = document.createElement('a');
-      link.download = `wornpages-poem-card.png`;
+      const slug = (cardModal?.dataset.title || 'poem')
+        .trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      link.download = `wornpages-${slug || 'poem'}-card.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
       showToast('Poem card downloaded as image! 🖼️');
@@ -614,6 +872,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     favoritesModal.classList.add('open');
+    const closeBtn = favoritesModal.querySelector('.modal-close-btn');
+    if (closeBtn) closeBtn.focus();
   }
 
   // Close modals
@@ -623,6 +883,12 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
       }
     });
+  });
+
+  // The Escape key closes a pop-up too
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
   });
 
   // --- 9. Stamp Tool (Interactive Doodles) ---

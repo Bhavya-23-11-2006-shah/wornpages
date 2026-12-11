@@ -22,7 +22,7 @@ for (const [, pageClass, id, tag, body] of articles) {
   ids.push(id);
   tags.push(tag);
   check(/<h2 class="poem-title">[^<]+<\/h2>/.test(body), `${id}: missing poem title`);
-  check(/<span class="poem-tag">\d\d \/ [a-z ]+<\/span>/.test(body), `${id}: missing poem tag`);
+  check(/<span class="poem-tag">\d\d \/ [a-z -]+<\/span>/.test(body), `${id}: missing poem tag`);
   const tools = (body.match(/tool-icon-btn/g) || []).length;
   check(tools === 4, `${id}: expected 4 tool buttons, found ${tools}`);
   check((body.match(/class="stanza"/g) || []).length > 0, `${id}: no stanzas`);
@@ -59,6 +59,7 @@ check(/property="og:image" content="[^"]+"/.test(html), 'missing og:image');
 check(/name="twitter:card"/.test(html), 'missing twitter:card');
 check(/rel="canonical"/.test(html), 'missing canonical link');
 check(/class="skip-link"/.test(html), 'missing skip link');
+check(/<noscript><style>[^<]*\.poem-card[^<]*<\/style><\/noscript>/.test(html), 'poem cards are hidden when JavaScript is off');
 check(html.includes(`${articles.length} Selected Poems`), `stats line does not say ${articles.length} poems`);
 
 // 7. Files that Vercel serves
@@ -70,6 +71,14 @@ for (const file of ['robots.txt', 'sitemap.xml', '404.html', 'og-image.png', 'cs
 const nameless = [...html.matchAll(/<button[^>]*>([^<]*)<\/button>/g)]
   .filter(m => !m[1].trim() && !/aria-label|title=/.test(m[0]));
 check(nameless.length === 0, `${nameless.length} buttons have no name`);
+
+// 9. Every poem tag has an ambience mood, so the sound and the colours can follow the poem
+const audio = readFileSync(new URL('js/audio.js', root), 'utf8');
+const css = readFileSync(new URL('css/style.css', root), 'utf8');
+for (const tag of tags) {
+  check(new RegExp(`^  ${tag}: \\{`, 'm').test(audio), `no ambience mood for poem tag "${tag}" in js/audio.js`);
+  check(css.includes(`body[data-mood="${tag}"]`), `no page colour for poem tag "${tag}" in css/style.css`);
+}
 
 if (fail.length) {
   console.error('SMOKE TEST FAILED');

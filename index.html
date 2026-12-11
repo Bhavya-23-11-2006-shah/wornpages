@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>wornpages — a poetry collection</title>
-  <meta name="description" content="words that wander ♡ hearts that wonder. A handcrafted digital poetry collection on ink, love, perspective, and night.">
+  <meta name="description" content="Seven poems written in ink and feeling: love, math, the moon, night, rail-tracks, one drop of water, and the truth under our shoes.">
   <meta name="theme-color" content="#f6f1e8">
 
   <!-- OpenGraph Metadata -->
@@ -30,12 +30,18 @@
   <!-- Google Handwriting & Calligraphy Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Dancing+Script:wght@400;600;700&family=Indie+Flower&family=Kalam:wght@400;700&family=Nanum+Pen+Script&family=Patrick+Hand&family=Satisfy&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Dancing+Script:wght@400;600;700&family=Indie+Flower&family=Kalam:wght@400;700&family=Nanum+Pen+Script&family=Patrick+Hand&display=swap" rel="stylesheet">
+
+  <!-- The poems must stay readable when JavaScript does not run -->
+  <noscript><style>.poem-card { opacity: 1 !important; transform: none !important; }</style></noscript>
 
   <!-- Custom Stylesheet -->
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
+  <!-- Soft colour wash: it changes with the poem you read -->
+  <div class="ambient-wash" aria-hidden="true"></div>
 
   <a href="#poemsScrollContainer" class="skip-link">Skip to the poems</a>
 
@@ -64,28 +70,28 @@
       <!-- Action Utilities -->
       <div class="header-actions">
         <!-- Ambient Sound Toggle -->
-        <button class="action-btn" id="ambientToggleBtn" title="Toggle cozy rain & vinyl ambient sound">
-          <span>🎧</span> Ambient Sound
+        <button class="action-btn" id="ambientToggleBtn" title="Toggle cozy rain & vinyl ambient sound" aria-label="Ambient sound">
+          <span>🎧</span> <span class="btn-label">Ambient Sound</span>
         </button>
 
         <!-- Shuffle Poem -->
-        <button class="action-btn" id="shufflePoemBtn" title="Read a random poem">
-          <span>🎲</span> Surprise Me
+        <button class="action-btn" id="shufflePoemBtn" title="Read a random poem" aria-label="Surprise me">
+          <span>🎲</span> <span class="btn-label">Surprise Me</span>
         </button>
 
         <!-- Stamp Tool -->
-        <button class="action-btn" id="stampToolBtn" title="Click to stamp ink doodles on the paper">
-          <span>✒️</span> Stamp Tool
+        <button class="action-btn" id="stampToolBtn" title="Click to stamp ink doodles on the paper" aria-label="Stamp tool">
+          <span>✒️</span> <span class="btn-label">Stamp Tool</span>
         </button>
 
         <!-- Bookmarks Drawer -->
-        <button class="action-btn" id="favoritesBtn" title="View your bookmarked poems">
-          <span>♡</span> Saved (<span id="favCountBadge">0</span>)
+        <button class="action-btn" id="favoritesBtn" title="View your bookmarked poems" aria-label="Saved poems">
+          <span>♡</span> <span class="btn-label">Saved</span> (<span id="favCountBadge">0</span>)
         </button>
 
         <!-- Instagram Link -->
-        <a href="https://www.instagram.com/wornp_ages/?__pwa=1" target="_blank" rel="noopener noreferrer" class="action-btn insta-header-btn" title="Follow @wornp_ages on Instagram">
-          <span>📸</span> @wornp_ages
+        <a href="https://www.instagram.com/wornp_ages/" target="_blank" rel="noopener noreferrer" class="action-btn insta-header-btn" title="Follow @wornp_ages on Instagram" aria-label="Instagram profile wornpages">
+          <span>📸</span> <span class="btn-label">@wornp_ages</span>
         </a>
       </div>
     </div>
@@ -96,6 +102,7 @@
         <span>🌧️ Ambient Soundscape</span>
         <span style="font-size:12px;opacity:0.7">Real-time Audio</span>
       </div>
+      <div class="ambient-mood-line" id="ambientMoodLabel">🎧 Cover · quiet hush</div>
       <div class="sound-toggle-group">
         <div class="sound-row">
           <label><input type="checkbox" id="rainCheck" checked class="sound-track-toggle" data-channel="rain"> 🌧️ Rain</label>
@@ -130,7 +137,7 @@
     </p>
     <p class="hero-author">
       — poems written in ink &amp; feeling —<br>
-      <a href="https://www.instagram.com/wornp_ages/?__pwa=1" target="_blank" rel="noopener noreferrer" class="hero-insta-link" title="Visit wornpages on Instagram">
+      <a href="https://www.instagram.com/wornp_ages/" target="_blank" rel="noopener noreferrer" class="hero-insta-link" title="Visit wornpages on Instagram">
         <span>📸</span> @wornp_ages on Instagram ↗
       </a>
     </p>
@@ -167,8 +174,9 @@
       1. Add a pill in .filter-scroll-wrapper:  <button class="filter-pill" data-filter="mood">08. Title</button>
       2. Copy the last <article class="poem-page page-..."> block and change id, data-tag, poem-tag, title, stanzas and .sig
       3. Add its colour rules in css/style.css (.page-... .poem-title, .poem-tag, .title-underline)
-      4. Add a footer link:  <a href="#id">08. Title</a>
-      5. Update the stats line (.stats-counter) and the og:description count
+      4. Add its mood preset in js/audio.js (AMBIENT_MOODS, key = the data-tag) so the sound follows the poem
+      5. Add a footer link:  <a href="#id">08. Title</a>
+      6. Update the stats line (.stats-counter) and the og:description count
   -->
   <main class="poems-container" id="poemsScrollContainer">
 
@@ -367,7 +375,7 @@
         </div>
 
         <div class="poem-header-meta">
-          <span class="poem-tag">03 / night sky</span>
+          <span class="poem-tag">03 / moon</span>
           <div class="poem-toolbar">
             <button class="tool-icon-btn tool-fav-btn" title="Save to bookmarks" aria-label="Save this poem to your bookmarks">♡</button>
             <button class="tool-icon-btn tool-speech-btn" title="Read poem aloud" aria-label="Read this poem aloud">🗣️</button>
@@ -446,7 +454,7 @@
         <div class="tape tape-tr" style="background:rgba(180,150,230,0.35)"></div>
 
         <div class="poem-header-meta">
-          <span class="poem-tag">04 / duality</span>
+          <span class="poem-tag">04 / night</span>
           <div class="poem-toolbar">
             <button class="tool-icon-btn tool-fav-btn" title="Save to bookmarks" aria-label="Save this poem to your bookmarks">♡</button>
             <button class="tool-icon-btn tool-speech-btn" title="Read poem aloud" aria-label="Read this poem aloud">🗣️</button>
@@ -515,7 +523,7 @@
         </div>
 
         <div class="poem-header-meta">
-          <span class="poem-tag">05 / loyalty</span>
+          <span class="poem-tag">05 / rail-track</span>
           <div class="poem-toolbar">
             <button class="tool-icon-btn tool-fav-btn" title="Save to bookmarks" aria-label="Save this poem to your bookmarks">♡</button>
             <button class="tool-icon-btn tool-speech-btn" title="Read poem aloud" aria-label="Read this poem aloud">🗣️</button>
@@ -594,7 +602,7 @@
         </div>
 
         <div class="poem-header-meta">
-          <span class="poem-tag">06 / perspective</span>
+          <span class="poem-tag">06 / the drop</span>
           <div class="poem-toolbar">
             <button class="tool-icon-btn tool-fav-btn" title="Save to bookmarks" aria-label="Save this poem to your bookmarks">♡</button>
             <button class="tool-icon-btn tool-speech-btn" title="Read poem aloud" aria-label="Read this poem aloud">🗣️</button>
@@ -686,7 +694,7 @@
         </div>
 
         <div class="poem-header-meta">
-          <span class="poem-tag">07 / truth</span>
+          <span class="poem-tag">07 / barefoot</span>
           <div class="poem-toolbar">
             <button class="tool-icon-btn tool-fav-btn" title="Save to bookmarks" aria-label="Save this poem to your bookmarks">♡</button>
             <button class="tool-icon-btn tool-speech-btn" title="Read poem aloud" aria-label="Read this poem aloud">🗣️</button>
@@ -800,7 +808,7 @@
 
   <!-- MODAL: FAVORITES / SAVED POEMS -->
   <div class="modal-backdrop" id="favoritesModal">
-    <div class="modal-card">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Your saved poems">
       <button class="modal-close-btn" aria-label="Close modal">&times;</button>
       <h3 class="modal-title"><span>♡</span> Your Saved Poems</h3>
       <div id="favoritesList" style="margin-top: 20px;"></div>
@@ -809,11 +817,12 @@
 
   <!-- MODAL: AESTHETIC POEM CARD GENERATOR (CANVAS) -->
   <div class="modal-backdrop" id="cardModal">
-    <div class="modal-card" style="text-align: center;">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Aesthetic poem card" style="text-align: center;">
       <button class="modal-close-btn" aria-label="Close modal">&times;</button>
-      <h3 class="modal-title" style="justify-content: center;"><span>🖼️</span> Aesthetic Poem Card</h3>
-      <p style="font-family: 'Caveat', cursive; font-size: 16px; color: var(--faded-ink);">
-        Saved with washi tape &amp; parchment texture. Perfect for sharing or wallpapers!
+      <h3 class="modal-title" style="justify-content: center;"><span>🖼️</span> Your Poem Polaroid</h3>
+      <p style="font-family: 'Caveat', cursive; font-size: 17px; color: var(--faded-ink);">
+        A cute polaroid with washi tape, a tiny heart and the colour of this poem.<br>
+        Saved at 1080 × 1350, ready for a story, a post or a wallpaper ♡
       </p>
 
       <div class="canvas-preview-wrap">
@@ -837,7 +846,7 @@
     </p>
 
     <div class="footer-social">
-      <a href="https://www.instagram.com/wornp_ages/?__pwa=1" target="_blank" rel="noopener noreferrer" class="insta-footer-badge" title="Follow @wornp_ages on Instagram">
+      <a href="https://www.instagram.com/wornp_ages/" target="_blank" rel="noopener noreferrer" class="insta-footer-badge" title="Follow @wornp_ages on Instagram">
         <span>📸</span> follow <strong>@wornp_ages</strong> on Instagram ♡
       </a>
     </div>

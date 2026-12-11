@@ -18,6 +18,10 @@
   --wax-red: #9e3232;
   --gold: #d4af37;
 
+  /* Site ambience: body[data-mood] below changes these with the poem in view */
+  --mood-wash: transparent;
+  --mood-accent: #af5d3c;
+
   /* Dark Night Skies */
   --night-bg: #141423;
   --night-surface: #1e1e34;
@@ -126,10 +130,10 @@ body::after {
   top: 0;
   left: 0;
   height: 3px;
-  background: linear-gradient(90deg, var(--rust), var(--warm-tan), var(--sage));
+  background: linear-gradient(90deg, var(--mood-accent), var(--warm-tan), var(--mood-accent));
   width: 0%;
   z-index: 1001;
-  transition: width 0.1s linear;
+  transition: width 0.1s linear, background 0.8s ease;
 }
 
 /* ==========================================================================
@@ -281,6 +285,19 @@ body::after {
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+/* Shows which poem the sound is following right now */
+.ambient-panel .ambient-mood-line {
+  font-family: 'Caveat', cursive;
+  font-size: 16px;
+  color: var(--faded-ink);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px dashed rgba(139, 100, 60, 0.28);
+  border-radius: 4px;
+  padding: 3px 10px;
+  margin-bottom: 10px;
+  transition: background 0.35s ease, color 0.35s ease;
 }
 
 .sound-toggle-group {
@@ -576,10 +593,30 @@ body::after {
   transition: opacity 0.4s ease;
 }
 
+/* Whole-page ambience: a soft wash and a tinted header for the poem in view.
+   js/app.js sets body[data-mood] to the data-tag of the poem at mid screen. */
+/* Sits over the whole view and softly tints it. Multiply keeps the dark poems dark. */
+.ambient-wash {
+  position: fixed;
+  inset: 0;
+  z-index: 998;
+  pointer-events: none;
+  background-color: var(--mood-wash);
+  mix-blend-mode: multiply;
+  transition: background-color 1.4s ease;
+}
+
+body[data-mood="love"]    { --mood-wash: rgba(212, 165, 165, 0.55); --mood-accent: #b9737c; }
+body[data-mood="math"]    { --mood-wash: rgba(178, 158, 220, 0.50); --mood-accent: #8368b0; }
+body[data-mood="moon"]    { --mood-wash: rgba(120, 145, 200, 0.50); --mood-accent: #667fc0; }
+body[data-mood="night"]   { --mood-wash: rgba(90, 70, 130, 0.45);  --mood-accent: #6b5a94; }
+body[data-mood="railway"] { --mood-wash: rgba(170, 150, 120, 0.50); --mood-accent: #8a7358; }
+body[data-mood="drop"]    { --mood-wash: rgba(120, 170, 200, 0.50); --mood-accent: #4c8aa8; }
+body[data-mood="truth"]   { --mood-wash: rgba(200, 160, 120, 0.55); --mood-accent: #a1583a; }
+
 /* Individual Atmosphere Palettes */
 .page-earbud   { background: linear-gradient(175deg, #f7efe4 0%, #ede0cf 60%, #e2ceb8 100%); }
 .page-calculator { background: linear-gradient(160deg, #ede7f3 0%, #ddd5eb 60%, #cec4e0 100%); }
-.page-entity   { background: linear-gradient(145deg, #e9f2e9 0%, #d4e4d4 60%, #c4d7c4 100%); }
 .page-moon     { background: linear-gradient(155deg, #131326 0%, #201e3e 60%, #2d2650 100%); color: #e6edfa; }
 .page-night    { background: linear-gradient(145deg, #151522 0%, #231d30 60%, #30263c 100%); color: #ebdcf7; }
 .page-railway  { background: linear-gradient(165deg, #ece4dc 0%, #ded4c6 60%, #cebeac 100%); }
@@ -688,7 +725,6 @@ body::after {
   box-shadow: 1px 1px 2px rgba(0,0,0,0.1);
 }
 .page-calculator .poem-tag { background: #6050a0; }
-.page-entity .poem-tag   { background: #406040; }
 .page-moon .poem-tag     { background: rgba(100, 130, 200, 0.6); color: #fff; }
 .page-night .poem-tag    { background: rgba(150, 100, 200, 0.55); color: #fff; }
 .page-railway .poem-tag  { background: #7a6050; }
@@ -761,11 +797,10 @@ body::after {
 
 .page-earbud .poem-title     { font-family: 'Dancing Script', cursive; color: #3a2a1a; }
 .page-calculator .poem-title { font-family: 'Kalam', cursive; font-weight: 700; color: #3a2e50; }
-.page-entity .poem-title     { font-family: 'Satisfy', cursive; color: #1e3a1e; }
 .page-moon .poem-title       { font-family: 'Caveat', cursive; font-weight: 700; color: #e0ecff; }
 .page-night .poem-title      { font-family: 'Dancing Script', cursive; font-weight: 700; color: #eddffc; }
 .page-railway .poem-title    { font-family: 'Kalam', cursive; font-weight: 700; color: #2a2018; }
-.page-drop .poem-title       { font-family: 'Satisfy', cursive; color: #153245; }
+.page-drop .poem-title       { font-family: 'Dancing Script', cursive; font-weight: 700; color: #153245; }
 .page-barefoot .poem-title   { font-family: 'Kalam', cursive; font-weight: 700; color: #4a2f1e; }
 
 /* Underline Divider */
@@ -779,7 +814,6 @@ body::after {
 }
 .page-earbud .title-underline     { background: linear-gradient(90deg, #c8a070, transparent); }
 .page-calculator .title-underline { background: linear-gradient(90deg, #8878c0, transparent); }
-.page-entity .title-underline     { background: linear-gradient(90deg, #70a870, transparent); }
 .page-moon .title-underline       { background: linear-gradient(90deg, #7090d0, transparent); }
 .page-night .title-underline      { background: linear-gradient(90deg, #9070c0, transparent); }
 .page-railway .title-underline    { background: linear-gradient(90deg, #a08060, transparent); }
@@ -805,7 +839,6 @@ body::after {
 
 .page-earbud .stanza     { font-family: 'Kalam', cursive; color: #3a2a1a; font-size: 16.5px; }
 .page-calculator .stanza { font-family: 'Patrick Hand', cursive; color: #2e2642; font-size: 17.5px; }
-.page-entity .stanza     { font-family: 'Caveat', cursive; font-size: 19px; color: #1d2c1d; }
 .page-moon .stanza       { font-family: 'Indie Flower', cursive; font-size: 17.5px; color: #cadbf2; }
 .page-night .stanza      { font-family: 'Nanum Pen Script', cursive; font-size: 20px; color: #dfd4ec; }
 .page-railway .stanza    { font-family: 'Patrick Hand', cursive; color: #2d2015; font-size: 17.5px; }
@@ -1010,6 +1043,12 @@ body::after {
   margin: 30px auto 60px;
   padding: 0 20px;
   position: relative;
+  scroll-margin-top: 100px;
+}
+
+/* Book mode is a reader: the cover steps out of the way */
+body.book-mode .cover-hero {
+  display: none;
 }
 .book-mode-wrapper.active {
   display: block;
@@ -1018,6 +1057,69 @@ body::after {
 .book-viewport {
   position: relative;
   min-height: 720px;
+  perspective: 1800px;
+}
+
+/* One page of the book fits the screen. A long poem scrolls inside its page. */
+body.book-mode .book-viewport {
+  height: calc(100vh - 240px);
+  min-height: 340px;
+}
+body.book-mode .book-viewport > .poem-page {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 14px 6px 28px;
+}
+
+/* A real page turn: the new page swings in from the side it came from */
+.book-viewport.flip-next > .poem-page {
+  transform-origin: left center;
+  animation: pageTurnNext 0.55s cubic-bezier(0.25, 0.9, 0.3, 1) both;
+}
+.book-viewport.flip-prev > .poem-page {
+  transform-origin: right center;
+  animation: pageTurnPrev 0.55s cubic-bezier(0.25, 0.9, 0.3, 1) both;
+}
+
+@keyframes pageTurnNext {
+  from { opacity: 0.2; transform: rotateY(58deg); }
+  to   { opacity: 1; transform: rotateY(0deg); }
+}
+@keyframes pageTurnPrev {
+  from { opacity: 0.2; transform: rotateY(-58deg); }
+  to   { opacity: 1; transform: rotateY(0deg); }
+}
+
+/* Soft shadow sweeps across the paper while the page turns */
+.book-viewport.flip-next::after,
+.book-viewport.flip-prev::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  animation: flipShadow 0.55s ease-out both;
+}
+.book-viewport.flip-next::after {
+  background: linear-gradient(90deg, rgba(43, 31, 23, 0.28), rgba(43, 31, 23, 0) 55%);
+}
+.book-viewport.flip-prev::after {
+  background: linear-gradient(270deg, rgba(43, 31, 23, 0.28), rgba(43, 31, 23, 0) 55%);
+}
+
+@keyframes flipShadow {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-viewport.flip-next > .poem-page,
+  .book-viewport.flip-prev > .poem-page,
+  .book-viewport.flip-next::after,
+  .book-viewport.flip-prev::after { animation: none; }
 }
 
 .book-navigation-bar {
@@ -1168,15 +1270,18 @@ body::after {
 .canvas-preview-wrap {
   text-align: center;
   margin: 18px 0;
-  background: #eee;
-  padding: 12px;
-  border-radius: 4px;
+  background: linear-gradient(170deg, #fdf8f0, #f1e5d5);
+  padding: 14px;
+  border-radius: 6px;
+  border: 1px dashed rgba(139, 100, 60, 0.25);
 }
 #poemCanvas {
   max-width: 100%;
+  max-height: 58vh;
   height: auto;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.15);
-  border-radius: 2px;
+  width: auto;
+  box-shadow: 0 10px 30px rgba(70, 45, 28, 0.22);
+  border-radius: 3px;
 }
 
 /* Toast Notifications */
@@ -1351,8 +1456,12 @@ body::after {
     gap: 6px;
   }
   .action-btn {
-    padding: 6px 9px;
-    font-size: 13px;
+    padding: 7px 11px;
+    font-size: 14px;
+  }
+  /* On a phone the buttons keep the icon and hide the words, so the header stays short */
+  .header-actions .btn-label {
+    display: none;
   }
   .brand-badge {
     font-size: 23px;
