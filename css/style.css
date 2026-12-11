@@ -552,7 +552,27 @@ body::after {
 .page-night    { background: linear-gradient(145deg, #151522 0%, #231d30 60%, #30263c 100%); color: #ebdcf7; }
 .page-railway  { background: linear-gradient(165deg, #ece4dc 0%, #ded4c6 60%, #cebeac 100%); }
 .page-drop     { background: linear-gradient(155deg, #deecf5 0%, #cadfe9 60%, #b8d2de 100%); }
-.page-barefoot { background: linear-gradient(160deg, #eef3e7 0%, #dbe7cf 60%, #c8d9ba 100%); }
+.page-barefoot {
+  background:
+    radial-gradient(ellipse at 20% 12%, rgba(255, 246, 232, 0.55) 0%, transparent 55%),
+    linear-gradient(172deg, #f7ece0 0%, #ecd8c2 38%, #d9bda2 68%, #c19a7c 100%);
+}
+/* Faint soil speckles, like dust between bare toes */
+.page-barefoot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(circle at 12% 22%, rgba(110, 74, 52, 0.18) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 72% 41%, rgba(110, 74, 52, 0.14) 0 1px, transparent 2px),
+    radial-gradient(circle at 38% 68%, rgba(110, 74, 52, 0.16) 0 1.4px, transparent 2.4px),
+    radial-gradient(circle at 86% 82%, rgba(110, 74, 52, 0.15) 0 1px, transparent 2px),
+    radial-gradient(circle at 55% 12%, rgba(110, 74, 52, 0.14) 0 1.1px, transparent 2.1px),
+    radial-gradient(circle at 24% 88%, rgba(110, 74, 52, 0.16) 0 1.3px, transparent 2.2px);
+  background-size: 340px 300px, 260px 240px, 400px 360px, 300px 280px, 220px 200px, 380px 340px;
+}
 
 /* THE POEM CARD */
 .poem-card {
@@ -641,7 +661,15 @@ body::after {
 .page-night .poem-tag    { background: rgba(150, 100, 200, 0.55); color: #fff; }
 .page-railway .poem-tag  { background: #7a6050; }
 .page-drop .poem-tag     { background: #305060; }
-.page-barefoot .poem-tag { background: #4b6b3f; }
+.page-barefoot .poem-tag { background: #a1583a; }
+.page-barefoot .poem-card {
+  background: rgba(255, 250, 241, 0.88);
+  border: 1px solid rgba(161, 88, 58, 0.14);
+  box-shadow:
+    2px 2px 0 rgba(122, 84, 60, 0.12),
+    6px 6px 0 rgba(122, 84, 60, 0.06),
+    0 25px 65px rgba(70, 45, 28, 0.18);
+}
 
 /* Poem Quick Interactive Toolstrip (Heart, Speak, Copy, Card, Margin Note) */
 .poem-toolbar {
@@ -706,7 +734,7 @@ body::after {
 .page-night .poem-title      { font-family: 'Dancing Script', cursive; font-weight: 700; color: #eddffc; }
 .page-railway .poem-title    { font-family: 'Kalam', cursive; font-weight: 700; color: #2a2018; }
 .page-drop .poem-title       { font-family: 'Satisfy', cursive; color: #153245; }
-.page-barefoot .poem-title   { font-family: 'Patrick Hand', cursive; color: #33452b; }
+.page-barefoot .poem-title   { font-family: 'Kalam', cursive; font-weight: 700; color: #4a2f1e; }
 
 /* Underline Divider */
 .title-underline {
@@ -724,7 +752,7 @@ body::after {
 .page-night .title-underline      { background: linear-gradient(90deg, #9070c0, transparent); }
 .page-railway .title-underline    { background: linear-gradient(90deg, #a08060, transparent); }
 .page-drop .title-underline       { background: linear-gradient(90deg, #5090b0, transparent); }
-.page-barefoot .title-underline   { background: linear-gradient(90deg, #7fa066, transparent); }
+.page-barefoot .title-underline   { background: linear-gradient(90deg, #a1583a, transparent); }
 
 /* STANZAS & TYPOGRAPHY */
 .stanza-group {
