@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>wornpages — a poetry collection</title>
+  <meta name="description" content="words that wander ♡ hearts that wonder. A handcrafted digital poetry collection on ink, love, perspective, and night.">
+  <meta name="theme-color" content="#f6f1e8">
+
+  <!-- OpenGraph Metadata -->
+  <meta property="og:title" content="wornpages — a poetry collection">
+  <meta property="og:description" content="words that wander ♡ hearts that wonder. Six heartfelt poems written in ink & feeling.">
+  <meta property="og:type" content="website">
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📖</text></svg>">
+
+  <!-- Google Handwriting & Calligraphy Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Dancing+Script:wght@400;600;700&family=Indie+Flower&family=Kalam:wght@300;400;700&family=Nanum+Pen+Script&family=Patrick+Hand&family=Satisfy&display=swap" rel="stylesheet">
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Top Reading Progress Indicator -->
+  <div class="reading-progress-bar" id="readingProgressBar"></div>
+
+  <!-- STICKY APP HEADER -->
+  <header class="app-header">
+    <div class="nav-container">
+      <a href="#top" class="brand-badge" title="wornpages home">
+        wornpages <span class="heart-dot">♡</span>
+      </a>
+
+      <!-- Quick Mood/Theme Filter Pills -->
+      <div class="filter-scroll-wrapper" role="navigation" aria-label="Poem Categories">
+        <button class="filter-pill active" data-filter="all">All Poems</button>
+        <button class="filter-pill" data-filter="love">01. Love</button>
+        <button class="filter-pill" data-filter="math">02. Math of Feeling</button>
+        <button class="filter-pill" data-filter="moon">03. Moon</button>
+        <button class="filter-pill" data-filter="night">04. Night</button>
+        <button class="filter-pill" data-filter="railway">05. Rail-track</button>
+        <button class="filter-pill" data-filter="drop">06. The Drop</button>
+      </div>
+
+      <!-- Action Utilities -->
+      <div class="header-actions">
+        <!-- Ambient Sound Toggle -->
+        <button class="action-btn" id="ambientToggleBtn" title="Toggle cozy rain & vinyl ambient sound">
+          <span>🎧</span> Ambient Sound
+        </button>
+
+        <!-- Shuffle Poem -->
+        <button class="action-btn" id="shufflePoemBtn" title="Read a random poem">
+          <span>🎲</span> Surprise Me
+        </button>
+
+        <!-- Stamp Tool -->
+        <button class="action-btn" id="stampToolBtn" title="Click to stamp ink doodles on the paper">
+          <span>✒️</span> Stamp Tool
+        </button>
+
+        <!-- Bookmarks Drawer -->
+        <button class="action-btn" id="favoritesBtn" title="View your bookmarked poems">
+          <span>♡</span> Saved (<span id="favCountBadge">0</span>)
+        </button>
+
+        <!-- Instagram Link -->
+        <a href="https://www.instagram.com/wornp_ages/?__pwa=1" target="_blank" rel="noopener noreferrer" class="action-btn insta-header-btn" title="Follow @wornp_ages on Instagram">
+          <span>📸</span> @wornp_ages
+        </a>
+      </div>
+    </div>
+
+    <!-- Ambient Soundscape Controller Dropdown -->
+    <div class="ambient-panel" id="ambientPanel">
+      <h4>
+        <span>🌧️ Ambient Soundscape</span>
+        <span style="font-size:12px;opacity:0.7">Real-time Audio</span>
+      </h4>
+      <div class="sound-toggle-group">
+        <div class="sound-row">
+          <label><input type="checkbox" id="rainCheck" checked class="sound-track-toggle" data-channel="rain"> 🌧️ Rain</label>
+          <input type="range" id="rainVol" min="0" max="1" step="0.05" value="0.5" title="Rain volume">
+        </div>
+        <div class="sound-row">
+          <label><input type="checkbox" id="vinylCheck" checked class="sound-track-toggle" data-channel="vinyl"> 📻 Vinyl</label>
+          <input type="range" id="vinylVol" min="0" max="1" step="0.05" value="0.65" title="Vinyl crackle volume">
+        </div>
+        <div class="sound-row">
+          <label><input type="checkbox" id="toneCheck" checked class="sound-track-toggle" data-channel="tone"> ✨ Chords</label>
+          <input type="range" id="toneVol" min="0" max="1" step="0.05" value="0.55" title="Warm ambient chords volume">
+        </div>
+        <div class="sound-row" style="margin-top: 4px; padding-top: 8px; border-top: 1px dashed rgba(139,100,60,0.25);">
+          <label for="masterVol">🔊 Master</label>
+          <input type="range" id="masterVol" min="0" max="1" step="0.05" value="0.75" title="Master volume">
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- COVER / HERO -->
+  <section class="cover-hero" id="top">
+    <div class="cover-deco-sphere sphere-1"></div>
+    <div class="cover-deco-sphere sphere-2"></div>
+    <div class="torn-border-bottom"></div>
+
+    <div class="vintage-stamp-badge">a poetry collection · vol. 01</div>
+    <h1 class="hero-title">wornpages</h1>
+    <p class="hero-subtitle">
+      words that wander <span class="heart-glow">♡</span> hearts that wonder
+    </p>
+    <p class="hero-author">
+      — poems written in ink &amp; feeling —<br>
+      <a href="https://www.instagram.com/wornp_ages/?__pwa=1" target="_blank" rel="noopener noreferrer" class="hero-insta-link" title="Visit wornpages on Instagram">
+        <span>📸</span> @wornp_ages on Instagram ↗
+      </a>
+    </p>
+
+    <div class="hero-cta-buttons">
+      <a href="#earbud" class="btn-primary">
+        <span>📖</span> Read the Collection
+      </a>
+      <button class="btn-secondary" id="heroBookModeBtn" onclick="document.getElementById('btnBookMode').click()">
+        <span>📑</span> Switch to Page Flip Mode
+      </button>
+    </div>
+
+    <div class="scroll-indicator" onclick="document.getElementById('earbud').scrollIntoView({behavior:'smooth'})">
+      <span>turn the page</span>
+      <span>↓</span>
+    </div>
+  </section>
+
+  <!-- VIEW MODE SWITCHER BAR -->
+  <div class="view-mode-bar">
+    <div class="view-mode-toggles">
+      <button class="mode-toggle-btn active" id="btnJourneyMode">📜 Continuous Journey</button>
+      <button class="mode-toggle-btn" id="btnBookMode">📖 Book Flip Mode</button>
+    </div>
+    <div class="stats-counter">6 Selected Poems · Volume I</div>
+  </div>
+
+  <!-- =========================================================================
+       VIEW MODE 1: CONTINUOUS SCROLL JOURNEY
+       ========================================================================= -->
+  <main class="poems-container" id="poemsScrollContainer">
+
+    <!-- ────────────── POEM 1: LOVE = EARBUD ────────────── -->
+    <article class="poem-page page-earbud" id="earbud" data-tag="love">
+      <span class="bg-letter">♡</span>
+
+      <div class="doodle" style="top:40px;right:60px;font-size:14px;color:#8a6040;opacity:0.55;transform:rotate(8deg)">
+        same vibe,<br>different hearts. ♡
+      </div>
+      <div class="doodle" style="bottom:70px;left:40px;font-size:14px;color:#8a6040;opacity:0.45;transform:rotate(-6deg)">
+        two ears,<br>one song. ♡
+      </div>
+
+      <div class="poem-card">
+        <div class="tape tape-tl"></div>
+        <div class="tape tape-tr" style="background:rgba(200,180,255,0.55)"></div>
+
+        <div class="side-note side-note-right" style="color:#8a6040">
+          better<br>together ♡
+        </div>
+
+        <div class="poem-header-meta">
+          <span class="poem-tag">01 / love</span>
+          <div class="poem-toolbar">
+            <button class="tool-icon-btn tool-fav-btn" title="Save to bookmarks">♡</button>
+            <button class="tool-icon-btn tool-speech-btn" title="Read poem aloud">🗣️</button>
+            <button class="tool-icon-btn tool-card-btn" title="Create aesthetic poem card image">🖼️</button>
+            <button class="tool-icon-btn tool-copy-btn" title="Copy poem text">📋</button>
+          </div>
+        </div>
+
+        <h2 class="poem-title">Love = Earbud</h2>
+        <div class="title-underline"></div>
+
+        <div class="stanza-group">
+          <div class="stanza">
+            Love is like a pair of earbuds,<br>
+            crafted to work side by side.<br>
+            When both are worn,<br>
+            the music feels whole — balanced, rich, alive.
+          </div>
+          <div class="stanza">
+            But when only one is connected,<br>
+            the sound still plays,<br>
+            yet something is missing,<br>
+            an emptiness hidden in the rhythm.<br>
+            One-sided love is the same —<br>
+            it exists, but it never feels complete,<br>
+            not until two hearts beat in sync.
+          </div>
+          <div class="stanza">
+            The charging case is like emotional shelter,<br>
+            a quiet space to regain strength.<br>
+            There, both return — resting, restoring —<br>
+            and prepare to play again.
+          </div>
+          <div class="stanza">
+            When one grows weak,<br>
+            the other continues the song,<br>
+            holding the melody steady<br>
+            with patience and care<br>
+            until balance returns.
+          </div>
+          <div class="stanza">
+            But if both lose power,<br>
+            if effort fades<br>
+            and care grows silent,<br>
+            the music slowly disappears.
+          </div>
+          <div class="stanza">
+            Without connection, without commitment,<br>
+            even the sweetest harmony<br>
+            cannot survive.
+          </div>
+          <div class="stanza">
+            Love needs pairing, needs balance,<br>
+            and it needs to be recharged, again and again,<br>
+            to keep the music alive.
+          </div>
+        </div>
+
+        <!-- Reader Margin Notes Container -->
+        <div class="margin-notes-container">
+          <div class="margin-notes-list"></div>
+          <form class="add-margin-note-form">
+            <input type="text" placeholder="Add your thought in the margin..." maxlength="140">
+            <button type="submit">Scribble</button>
+          </form>
+        </div>
+
+        <p class="sig">— wornpages ♡</p>
+      </div>
+    </article>
+
+    <div class="divider">· · · · ♡ · · · ·</div>
+
+    <!-- ────────────── POEM 2: CALCULATOR ────────────── -->
+    <article class="poem-page page-calculator" id="calculator" data-tag="math">
+      <span class="bg-letter" style="color:#8060a0">∑</span>
+
+      <div class="doodle" style="top:50px;left:40px;font-size:13px;color:#6050a0;opacity:0.5;transform:rotate(-5deg)">
+        + add<br>− subtract<br>× multiply<br>÷ share
+      </div>
+
+      <div class="poem-card">
+        <div class="tape tape-tl" style="background:rgba(200,180,255,0.65)"></div>
+        <div class="tape tape-tr"></div>
+
+        <div class="side-note side-note-left" style="color:#6050a0">
+          you = ANS ♡<br>always
+        </div>
+
+        <div class="poem-header-meta">
+          <span class="poem-tag">02 / math of feeling</span>
+          <div class="poem-toolbar">
+            <button class="tool-icon-btn tool-fav-btn" title="Save to bookmarks">♡</button>
+            <button class="tool-icon-btn tool-speech-btn" title="Read poem aloud">🗣️</button>
+            <button class="tool-icon-btn tool-card-btn" title="Create aesthetic poem card image">🖼️</button>
+            <button class="tool-icon-btn tool-copy-btn" title="Copy poem text">📋</button>
+          </div>
+        </div>
+
+        <h2 class="poem-title">Calculator</h2>
+        <div class="title-underline"></div>
+
+        <div class="sticky-note">
+          "I compared you to a calculator.<br>It sounded strange. Maybe it is.<br>But hear me out." ☁️
+        </div>
+
+        <div class="stanza-group">
+          <div class="stanza" style="margin-top:20px">
+            With you, feelings finally make sense.<br>
+            You add what I never had,<br>
+            subtract what hurts the most.<br>
+            You multiply the small joys<br>
+            and divide the weight I carry alone.
+          </div>
+          <div class="stanza">
+            I don't want to be a percentage in your life —<br>
+            something counted, then forgotten.<br>
+            Not the problem.<br>
+            Not the equation.<br>
+            The result.<br>
+            The one that stays<br>
+            after the equals sign.
+          </div>
+          <div class="stanza">
+            Let me be the DEL<br>
+            that clears your worst days,<br>
+            and the ANS —<br>
+            the answer that reminds you<br>
+            happiness is still possible.
+          </div>
+        </div>
+
+        <div class="margin-notes-container">
+          <div class="margin-notes-list"></div>
+          <form class="add-margin-note-form">
+            <input type="text" placeholder="Add your thought in the margin..." maxlength="140">
+            <button type="submit">Scribble</button>
+          </form>
+        </div>
+
+        <p class="sig" style="color:#6050a0">— wornpages ♡</p>
+      </div>
+    </article>
+
+    <div class="divider">· · · · ☽ · · · ·</div>
+
+    <!-- ────────────── POEM 3: MOON ────────────── -->
+    <article class="poem-page page-moon" id="moon" data-tag="moon">
+      <span class="bg-letter" style="color:#fff">☽</span>
+
+      <!-- Stars Scatter -->
+      <span class="scatter" style="top:15%;left:10%;animation-delay:0s">✦</span>
+      <span class="scatter" style="top:25%;right:15%;animation-delay:1s;font-size:9px">·</span>
+      <span class="scatter" style="top:60%;left:8%;animation-delay:2s;font-size:11px">✦</span>
+      <span class="scatter" style="top:40%;right:10%;animation-delay:0.5s">·</span>
+      <span class="scatter" style="top:80%;left:20%;animation-delay:1.5s;font-size:10px">✦</span>
+      <span class="scatter" style="top:10%;right:25%;animation-delay:3s">·</span>
+
+      <div class="doodle" style="top:50px;left:40px;font-size:14px;color:rgba(200,220,255,0.65);transform:rotate(-6deg)">
+        she is<br>the moon ☽
+      </div>
+      <div class="doodle" style="bottom:60px;right:50px;font-size:14px;color:rgba(200,220,255,0.5);transform:rotate(5deg)">
+        and even then,<br>i fall again ✦
+      </div>
+
+      <div class="poem-card">
+        <div class="tape tape-tl" style="background:rgba(150,180,230,0.45)"></div>
+        <div class="tape tape-tr" style="background:rgba(150,180,230,0.45)"></div>
+
+        <div class="side-note side-note-right" style="color:rgba(200,220,255,0.8)">
+          as bright<br>as her ☽<br>as beautiful<br>as her
+        </div>
+
+        <div class="poem-header-meta">
+          <span class="poem-tag">03 / night sky</span>
+          <div class="poem-toolbar">
+            <button class="tool-icon-btn tool-fav-btn" title="Save to bookmarks">♡</button>
+            <button class="tool-icon-btn tool-speech-btn" title="Read poem aloud">🗣️</button>
+            <button class="tool-icon-btn tool-card-btn" title="Create aesthetic poem card image">🖼️</button>
+            <button class="tool-icon-btn tool-copy-btn" title="Copy poem text">📋</button>
+          </div>
+        </div>
+
+        <h2 class="poem-title">Moon</h2>
+        <div class="title-underline"></div>
+
+        <div class="stanza-group">
+          <div class="stanza">
+            The day I meet her,<br>
+            I still see the same moon.<br>
+            As bright as her.<br>
+            As beautiful as her.
+          </div>
+          <div class="stanza">
+            Like her,<br>
+            the moon changes its shape in anger —<br>
+            and every shape makes me fall again.
+          </div>
+          <div class="stanza">
+            Like her,<br>
+            it turns red when furious,<br>
+            and even that face is one I love.
+          </div>
+          <div class="stanza">
+            Sometimes I feel sad — she doesn't see herself,<br>
+            like the moon hidden in an eclipse.<br>
+            That's when I become a lonely cloud, afraid.<br>
+            But as always,<br>
+            the next day I return brighter.
+          </div>
+          <div class="stanza">
+            Sometimes I feel jealous —<br>
+            how can the clouds stay so close to her?<br>
+            Sometimes I wonder if she's ever afraid of the open sky.
+          </div>
+          <div class="stanza">
+            But everything feels normal when I see the stars beside her.<br>
+            Then I feel safe.<br>
+            The moon is as beautiful as her.
+          </div>
+        </div>
+
+        <div class="margin-notes-container">
+          <div class="margin-notes-list"></div>
+          <form class="add-margin-note-form">
+            <input type="text" placeholder="Add your thought in the margin..." maxlength="140">
+            <button type="submit">Scribble</button>
+          </form>
+        </div>
+
+        <p class="sig" style="color:rgba(200,220,255,0.75)">— wornpages ☽</p>
+      </div>
+    </article>
+
+    <div class="divider" style="background:#131326;color:rgba(200,220,255,0.35);border-top:1px solid rgba(255,255,255,0.06)">· · · · ✦ · · · ·</div>
+
+    <!-- ────────────── POEM 5: NIGHT ────────────── -->
+    <article class="poem-page page-night" id="night" data-tag="night">
+      <span class="bg-letter" style="color:#fff">N</span>
+
+      <span class="scatter" style="top:20%;left:15%;color:rgba(255,255,255,0.4);animation-delay:0.8s">✦</span>
+      <span class="scatter" style="top:70%;right:12%;color:rgba(255,255,255,0.3);animation-delay:2s;font-size:10px">·</span>
+      <span class="scatter" style="top:45%;left:5%;color:rgba(255,255,255,0.3);animation-delay:1.2s">·</span>
+
+      <div class="doodle" style="top:55px;right:45px;font-size:14px;color:rgba(220,200,255,0.5);transform:rotate(7deg)">
+        this night<br>made me. ✦
+      </div>
+
+      <div class="poem-card">
+        <div class="tape tape-tl" style="background:rgba(180,150,230,0.35)"></div>
+        <div class="tape tape-tr" style="background:rgba(180,150,230,0.35)"></div>
+
+        <div class="poem-header-meta">
+          <span class="poem-tag">04 / duality</span>
+          <div class="poem-toolbar">
+            <button class="tool-icon-btn tool-fav-btn" title="Save to bookmarks">♡</button>
+            <button class="tool-icon-btn tool-speech-btn" title="Read poem aloud">🗣️</button>
+            <button class="tool-icon-btn tool-card-btn" title="Create aesthetic poem card image">🖼️</button>
+            <button class="tool-icon-btn tool-copy-btn" title="Copy poem text">📋</button>
+          </div>
+        </div>
+
+        <h2 class="poem-title">Night</h2>
+        <div class="title-underline"></div>
+
+        <div class="stanza-group">
+          <div class="stanza">
+            This night has created my life,<br>
+            This night has destroyed my life.<br>
+            This night make me push on my thought,<br>
+            This night make me back on my thought.<br>
+            This night make me happy in sadness,<br>
+            This night make me sad on happiness.
+          </div>
+          <div class="stanza">
+            As this night make someone good,<br>
+            or sometimes make someone bad,<br>
+            as this night created the murderer,<br>
+            and sometimes it create another.
+          </div>
+          <div class="stanza">
+            This night with cloudy mess give power to devil,<br>
+            and this night make evil to hide on it,<br>
+            this night make my thought evil<br>
+            and create me to devil.
+          </div>
+        </div>
+
+        <div class="margin-notes-container">
+          <div class="margin-notes-list"></div>
+          <form class="add-margin-note-form">
+            <input type="text" placeholder="Add your thought in the margin..." maxlength="140">
+            <button type="submit">Scribble</button>
+          </form>
+        </div>
+
+        <p class="sig" style="color:rgba(220,200,255,0.7)">— wornpages ✦</p>
+      </div>
+    </article>
+
+    <div class="divider" style="background:#151522;color:rgba(200,180,255,0.35);border-bottom:1px solid rgba(255,255,255,0.05)">· · · · ♡ · · · ·</div>
+
+    <!-- ────────────── POEM 5: RAIL-TRACK ────────────── -->
+    <article class="poem-page page-railway" id="railway" data-tag="railway">
+      <span class="bg-letter" style="color:#8a7060">═</span>
+
+      <div class="doodle" style="top:50px;left:40px;font-size:14px;color:#7a6050;opacity:0.5;transform:rotate(-5deg)">
+        side by side,<br>forever. 🚂
+      </div>
+      <div class="doodle" style="bottom:60px;right:50px;font-size:13px;color:#7a6050;opacity:0.4;transform:rotate(4deg)">
+        they never<br>leave each<br>other ≡
+      </div>
+
+      <div class="poem-card">
+        <div class="tape tape-tl" style="background:rgba(200,180,150,0.65)"></div>
+        <div class="tape tape-tr" style="background:rgba(180,220,180,0.55)"></div>
+
+        <div class="side-note side-note-left" style="color:#7a6050">
+          parallel<br>forever ≡<br>never apart
+        </div>
+
+        <div class="poem-header-meta">
+          <span class="poem-tag">05 / loyalty</span>
+          <div class="poem-toolbar">
+            <button class="tool-icon-btn tool-fav-btn" title="Save to bookmarks">♡</button>
+            <button class="tool-icon-btn tool-speech-btn" title="Read poem aloud">🗣️</button>
+            <button class="tool-icon-btn tool-card-btn" title="Create aesthetic poem card image">🖼️</button>
+            <button class="tool-icon-btn tool-copy-btn" title="Copy poem text">📋</button>
+          </div>
+        </div>
+
+        <h2 class="poem-title">Rail-track</h2>
+        <div class="title-underline"></div>
+
+        <div class="stanza-group">
+          <div class="stanza">
+            Do you ever feel<br>
+            how rail tracks love each other like love birds?<br>
+            So connected,<br>
+            like a couple standing side by side.
+          </div>
+          <div class="stanza">
+            They face every situation —<br>
+            the harsh sun, heavy rain,<br>
+            and the shivering cold —<br>
+            yet they never leave each other.
+          </div>
+          <div class="stanza">
+            They watch every passing face,<br>
+            the cute moonlight,<br>
+            the amazing sunset.
+          </div>
+          <div class="stanza">
+            Heavy trains thunder over them,<br>
+            testing their strength again and again,<br>
+            but still they stand together,<br>
+            facing every weight, every storm.
+          </div>
+          <div class="stanza">
+            Sometimes they switch paths,<br>
+            yet they never lie to their track.<br>
+            Because once they ever do,<br>
+            many lives are destroyed —<br>
+            just like a love story.
+          </div>
+        </div>
+
+        <div class="margin-notes-container">
+          <div class="margin-notes-list"></div>
+          <form class="add-margin-note-form">
+            <input type="text" placeholder="Add your thought in the margin..." maxlength="140">
+            <button type="submit">Scribble</button>
+          </form>
+        </div>
+
+        <p class="sig" style="color:#7a6050">— wornpages ♡</p>
+      </div>
+    </article>
+
+    <div class="divider">· · · · 💧 · · · ·</div>
+
+    <!-- ────────────── POEM 6: THE DROP ────────────── -->
+    <article class="poem-page page-drop" id="drop" data-tag="drop">
+      <span class="bg-letter" style="color:#4080a0">◉</span>
+
+      <div class="doodle" style="top:55px;right:50px;font-size:14px;color:#305060;opacity:0.5;transform:rotate(6deg)">
+        one drop.<br>everything. 💧
+      </div>
+      <div class="doodle" style="bottom:65px;left:45px;font-size:13px;color:#305060;opacity:0.4;transform:rotate(-5deg)">
+        only the way<br>of seeing<br>changes 👁
+      </div>
+
+      <div class="poem-card">
+        <div class="tape tape-tl" style="background:rgba(150,200,230,0.65)"></div>
+        <div class="tape tape-bl" style="background:rgba(150,200,230,0.5)"></div>
+
+        <div class="side-note side-note-right" style="color:#305060">
+          the drop<br>never changes.<br>we do. 💧
+        </div>
+
+        <div class="poem-header-meta">
+          <span class="poem-tag">06 / perspective</span>
+          <div class="poem-toolbar">
+            <button class="tool-icon-btn tool-fav-btn" title="Save to bookmarks">♡</button>
+            <button class="tool-icon-btn tool-speech-btn" title="Read poem aloud">🗣️</button>
+            <button class="tool-icon-btn tool-card-btn" title="Create aesthetic poem card image">🖼️</button>
+            <button class="tool-icon-btn tool-copy-btn" title="Copy poem text">📋</button>
+          </div>
+        </div>
+
+        <h2 class="poem-title">The Drop</h2>
+        <div class="title-underline"></div>
+
+        <div class="stanza-group">
+          <div class="stanza">
+            Sitting in the washroom,<br>
+            lost in my own dreams,<br>
+            the first thing I notice<br>
+            is a drop of water.
+          </div>
+          <div class="stanza">
+            Never a waterfall,<br>
+            only a drop,<br>
+            losing every second of its life,<br>
+            wasted on its way to the gutter.
+          </div>
+          <div class="stanza">
+            Yet sometimes someone comes near<br>
+            and lets it reach a thirsty plant.<br>
+            Sometimes the drop becomes<br>
+            a life for someone,<br>
+            and sometimes, a death.
+          </div>
+          <div class="stanza">
+            Look at the saline bottle:<br>
+            drop by drop, drop by drop,<br>
+            it enters the body<br>
+            until the body stops responding.<br>
+            Everything is the cause of something.
+          </div>
+          <div class="stanza">
+            No, this drop is not ordinary.<br>
+            It is happiness to the farmer.<br>
+            It is tension to the broken house.<br>
+            It is a lovely date to the couple,<br>
+            and depression to another.
+          </div>
+          <div class="stanza">
+            Only the way of seeing changes.<br>
+            The drop never does.
+          </div>
+          <div class="stanza">
+            In the same way, we change how we see people,<br>
+            while they remain as they were before.<br>
+            It was never the situation<br>
+            that changed the person.
+          </div>
+        </div>
+
+        <div class="margin-notes-container">
+          <div class="margin-notes-list"></div>
+          <form class="add-margin-note-form">
+            <input type="text" placeholder="Add your thought in the margin..." maxlength="140">
+            <button type="submit">Scribble</button>
+          </form>
+        </div>
+
+        <p class="sig" style="color:#305060">— wornpages 💧</p>
+      </div>
+    </article>
+
+  </main>
+
+  <!-- =========================================================================
+       VIEW MODE 2: BOOK READER / PAGE-BY-PAGE FLIP MODE
+       ========================================================================= -->
+  <section class="book-mode-wrapper" id="bookModeWrapper">
+    <div id="bookViewport" class="book-viewport"></div>
+
+    <div class="book-navigation-bar">
+      <button class="book-nav-btn" id="bookPrevBtn">← Previous Page</button>
+      <span class="book-page-indicator" id="bookPageIndicator">Page 1 of 7</span>
+      <button class="book-nav-btn" id="bookNextBtn">Next Page →</button>
+    </div>
+  </section>
+
+  <!-- STAMP TOOL ACTIVE BAR -->
+  <div class="stamp-active-notice" id="stampActiveNotice">
+    <span>Choose stamp:</span>
+    <button class="stamp-pick-btn" data-stamp="♡" style="background:none;border:none;font-size:20px;cursor:pointer;">♡</button>
+    <button class="stamp-pick-btn" data-stamp="🌸" style="background:none;border:none;font-size:20px;cursor:pointer;">🌸</button>
+    <button class="stamp-pick-btn" data-stamp="☕" style="background:none;border:none;font-size:20px;cursor:pointer;">☕</button>
+    <button class="stamp-pick-btn" data-stamp="✦" style="background:none;border:none;font-size:20px;cursor:pointer;">✦</button>
+    <button class="stamp-pick-btn" data-stamp="✒️" style="background:none;border:none;font-size:20px;cursor:pointer;">✒️</button>
+    <button class="stamp-pick-btn" data-stamp="🕯️" style="background:none;border:none;font-size:20px;cursor:pointer;">🕯️</button>
+    <button id="clearStampsBtn" style="background:#5e4c3a;color:#fff;border:none;padding:2px 8px;border-radius:4px;font-size:12px;margin-left:8px;cursor:pointer;">Clear All</button>
+  </div>
+
+  <!-- MODAL: FAVORITES / SAVED POEMS -->
+  <div class="modal-backdrop" id="favoritesModal">
+    <div class="modal-card">
+      <button class="modal-close-btn" aria-label="Close modal">&times;</button>
+      <h3 class="modal-title"><span>♡</span> Your Saved Poems</h3>
+      <div id="favoritesList" style="margin-top: 20px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: AESTHETIC POEM CARD GENERATOR (CANVAS) -->
+  <div class="modal-backdrop" id="cardModal">
+    <div class="modal-card" style="text-align: center;">
+      <button class="modal-close-btn" aria-label="Close modal">&times;</button>
+      <h3 class="modal-title" style="justify-content: center;"><span>🖼️</span> Aesthetic Poem Card</h3>
+      <p style="font-family: 'Caveat', cursive; font-size: 16px; color: var(--faded-ink);">
+        Saved with washi tape &amp; parchment texture. Perfect for sharing or wallpapers!
+      </p>
+
+      <div class="canvas-preview-wrap">
+        <canvas id="poemCanvas"></canvas>
+      </div>
+
+      <button class="btn-primary" id="downloadCardBtn" style="margin-top: 10px;">
+        <span>📥</span> Download Image (PNG)
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast-notice" id="toastNotice" role="status"></div>
+
+  <!-- FOOTER -->
+  <footer class="app-footer">
+    <div class="footer-quote">wornpages ♡</div>
+    <p class="footer-sub">
+      words written in ink &amp; feeling · some connections just feel right · good words &gt; lonely nights
+    </p>
+
+    <div class="footer-social">
+      <a href="https://www.instagram.com/wornp_ages/?__pwa=1" target="_blank" rel="noopener noreferrer" class="insta-footer-badge" title="Follow @wornp_ages on Instagram">
+        <span>📸</span> follow <strong>@wornp_ages</strong> on Instagram ♡
+      </a>
+    </div>
+
+    <div class="footer-links">
+      <a href="#earbud">01. Earbud</a>
+      <a href="#calculator">02. Calculator</a>
+      <a href="#moon">03. Moon</a>
+      <a href="#night">04. Night</a>
+      <a href="#railway">05. Rail-track</a>
+      <a href="#drop">06. The Drop</a>
+    </div>
+
+    <p class="footer-credits">
+      © <span id="currentYear">2026</span> wornpages · Handcrafted with ink, paper &amp; love
+    </p>
+  </footer>
+
+  <!-- Audio Synthesis & Application Scripts -->
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

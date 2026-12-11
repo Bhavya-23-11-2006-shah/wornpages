@@ -1,0 +1,1326 @@
+/* ==========================================================================
+   WORNPAGES — A Poetry Collection
+   Styles & Aesthetics
+   ========================================================================== */
+
+:root {
+  /* Vintage Parchment & Earth Tones */
+  --cream: #f6f1e8;
+  --parchment: #eee4d5;
+  --parchment-deep: #e2d2be;
+  --warm-tan: #c9a882;
+  --dusty-rose: #d4a5a5;
+  --sage: #9eb596;
+  --ink: #2b1f17;
+  --faded-ink: #5e4c3a;
+  --rust: #af5d3c;
+  --blush: #e9c4b0;
+  --wax-red: #9e3232;
+  --gold: #d4af37;
+
+  /* Dark Night Skies */
+  --night-bg: #141423;
+  --night-surface: #1e1e34;
+  --moon-silver: #d6e2f0;
+  --moon-glow: rgba(214, 226, 240, 0.2);
+
+  /* Tape colors */
+  --tape-yellow: rgba(255, 230, 130, 0.65);
+  --tape-blue: rgba(175, 208, 228, 0.55);
+  --tape-pink: rgba(238, 185, 195, 0.55);
+  --tape-sage: rgba(180, 210, 180, 0.55);
+
+  /* Elevation Shadows */
+  --shadow-paper: 0 12px 35px rgba(43, 31, 23, 0.08), 0 3px 6px rgba(43, 31, 23, 0.04);
+  --shadow-deep: 0 25px 60px rgba(20, 15, 10, 0.16);
+
+  /* Transitions */
+  --ease-journal: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Base Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  background-color: var(--cream);
+  color: var(--ink);
+  font-family: 'Patrick Hand', cursive, sans-serif;
+  line-height: 1.6;
+  overflow-x: hidden;
+  position: relative;
+  min-height: 100vh;
+  background-image: 
+    radial-gradient(var(--warm-tan) 0.75px, transparent 0.75px),
+    radial-gradient(var(--rust) 0.5px, var(--cream) 0.5px);
+  background-size: 30px 30px;
+  background-position: 0 0, 15px 15px;
+  background-attachment: fixed;
+}
+
+/* Paper Grain Texture Overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
+  z-index: 999;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+}
+::-webkit-scrollbar-track {
+  background: var(--parchment);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--warm-tan);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--faded-ink);
+}
+
+/* Reading Progress Bar */
+.reading-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--rust), var(--warm-tan), var(--sage));
+  width: 0%;
+  z-index: 1001;
+  transition: width 0.1s linear;
+}
+
+/* ==========================================================================
+   NAVIGATION & CONTROLS BAR
+   ========================================================================== */
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  background: rgba(238, 228, 213, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 2px dashed rgba(139, 100, 60, 0.25);
+  box-shadow: 0 4px 20px rgba(44, 32, 22, 0.05);
+  transition: background 0.3s ease;
+}
+
+.nav-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--ink);
+  font-family: 'Dancing Script', cursive;
+  font-size: 26px;
+  font-weight: 700;
+  transition: transform 0.2s ease;
+}
+.brand-badge:hover {
+  transform: scale(1.03);
+}
+.brand-badge .heart-dot {
+  color: var(--rust);
+  font-size: 20px;
+}
+
+/* Mood/Tag Quick Filter Pills */
+.filter-scroll-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 2px;
+  scrollbar-width: none;
+}
+.filter-scroll-wrapper::-webkit-scrollbar {
+  display: none;
+}
+
+.filter-pill {
+  border: 1px solid rgba(139, 100, 60, 0.2);
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--faded-ink);
+  font-family: 'Caveat', cursive;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 3px 12px;
+  border-radius: 16px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+.filter-pill:hover,
+.filter-pill.active {
+  background: var(--ink);
+  color: var(--cream);
+  border-color: var(--ink);
+  transform: translateY(-1px);
+}
+
+/* Quick Control Icons (Audio, Mode, Favorites, Search) */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.action-btn {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(139, 100, 60, 0.25);
+  color: var(--ink);
+  font-family: 'Patrick Hand', cursive;
+  font-size: 14px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+.action-btn:hover {
+  background: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+}
+.action-btn.active {
+  background: var(--rust);
+  color: #fff;
+  border-color: var(--rust);
+}
+
+/* ==========================================================================
+   AMBIENT AUDIO DRAWER / FLOATING CONTROLLER
+   ========================================================================== */
+
+.ambient-panel {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 16px;
+  background: var(--parchment);
+  border: 2px dashed rgba(139, 100, 60, 0.3);
+  box-shadow: var(--shadow-deep);
+  border-radius: 6px;
+  padding: 16px;
+  width: 290px;
+  z-index: 950;
+  animation: slideDown 0.25s var(--ease-journal);
+}
+.ambient-panel.open {
+  display: block;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.ambient-panel h4 {
+  font-family: 'Caveat', cursive;
+  font-size: 19px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sound-toggle-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sound-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.sound-row label {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sound-row input[type="range"] {
+  width: 90px;
+  accent-color: var(--rust);
+  cursor: pointer;
+}
+
+.sound-row input[type="checkbox"] {
+  accent-color: var(--rust);
+  cursor: pointer;
+  width: 15px;
+  height: 15px;
+}
+
+/* ==========================================================================
+   COVER / HERO SECTION
+   ========================================================================== */
+
+.cover-hero {
+  min-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  background: linear-gradient(165deg, #f3e9d8 0%, #ecd9c2 45%, #dfcbb0 100%);
+  padding: 60px 24px 80px;
+  overflow: hidden;
+  box-shadow: inset 0 -10px 30px rgba(44, 32, 22, 0.05);
+}
+
+.cover-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    0deg, transparent, transparent 27px, rgba(139, 100, 60, 0.07) 28px
+  );
+  pointer-events: none;
+}
+
+.torn-border-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 28px;
+  background: var(--cream);
+  clip-path: polygon(0 100%, 100% 100%, 100% 30%, 96% 75%, 92% 20%, 88% 85%, 83% 25%, 78% 70%, 73% 15%, 68% 65%, 62% 20%, 57% 80%, 52% 25%, 47% 70%, 41% 15%, 36% 75%, 31% 25%, 26% 80%, 20% 20%, 15% 70%, 10% 25%, 5% 75%, 0 20%);
+}
+
+.cover-deco-sphere {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(40px);
+}
+.cover-deco-sphere.sphere-1 {
+  width: 450px;
+  height: 450px;
+  top: -120px;
+  right: -100px;
+  background: rgba(175, 93, 60, 0.15);
+}
+.cover-deco-sphere.sphere-2 {
+  width: 380px;
+  height: 380px;
+  bottom: -60px;
+  left: -80px;
+  background: rgba(158, 181, 150, 0.2);
+}
+
+.vintage-stamp-badge {
+  border: 2px dashed var(--warm-tan);
+  padding: 4px 18px;
+  border-radius: 4px;
+  font-family: 'Caveat', cursive;
+  font-size: 15px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--faded-ink);
+  margin-bottom: 20px;
+  transform: rotate(-1.5deg);
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.hero-title {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(60px, 11vw, 110px);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1;
+  text-shadow: 2px 3px 0 rgba(201, 168, 130, 0.3);
+  position: relative;
+}
+
+.hero-title::after {
+  content: '';
+  display: block;
+  width: 220px;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, var(--warm-tan), var(--rust), transparent);
+  margin: 16px auto 0;
+  border-radius: 2px;
+}
+
+.hero-subtitle {
+  font-family: 'Kalam', cursive;
+  font-size: clamp(17px, 3.5vw, 22px);
+  color: var(--faded-ink);
+  margin-top: 18px;
+  font-style: italic;
+  max-width: 600px;
+}
+
+.hero-subtitle .heart-glow {
+  color: var(--rust);
+  display: inline-block;
+  animation: pulseHeart 2s infinite ease-in-out;
+}
+
+@keyframes pulseHeart {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.25); }
+}
+
+.hero-author {
+  font-family: 'Caveat', cursive;
+  font-size: 24px;
+  color: var(--faded-ink);
+  margin-top: 24px;
+  opacity: 0.9;
+}
+
+/* Hero Action Bar */
+.hero-cta-buttons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 36px;
+  z-index: 2;
+}
+
+.btn-primary {
+  background: var(--ink);
+  color: var(--cream);
+  font-family: 'Caveat', cursive;
+  font-size: 20px;
+  font-weight: 600;
+  padding: 10px 24px;
+  border-radius: 30px;
+  border: 2px solid var(--ink);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 15px rgba(44, 32, 22, 0.2);
+  transition: all 0.25s ease;
+}
+.btn-primary:hover {
+  background: var(--rust);
+  border-color: var(--rust);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(175, 93, 60, 0.35);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--ink);
+  font-family: 'Caveat', cursive;
+  font-size: 19px;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 30px;
+  border: 1.5px dashed var(--warm-tan);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.25s ease;
+}
+.btn-secondary:hover {
+  background: #fff;
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.scroll-indicator {
+  margin-top: 40px;
+  font-family: 'Caveat', cursive;
+  font-size: 16px;
+  color: var(--faded-ink);
+  animation: floatDown 2s ease-in-out infinite;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  user-select: none;
+}
+@keyframes floatDown {
+  0%, 100% { transform: translateY(0); opacity: 0.6; }
+  50% { transform: translateY(8px); opacity: 1; }
+}
+
+/* ==========================================================================
+   VIEW MODES CONTAINER: JOURNEY (SCROLL) vs BOOK (FLIP)
+   ========================================================================== */
+
+.view-mode-bar {
+  max-width: 760px;
+  margin: 30px auto 10px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.view-mode-toggles {
+  display: inline-flex;
+  background: var(--parchment);
+  padding: 3px;
+  border-radius: 20px;
+  border: 1px dashed var(--warm-tan);
+}
+
+.mode-toggle-btn {
+  background: transparent;
+  border: none;
+  padding: 5px 14px;
+  border-radius: 16px;
+  font-family: 'Caveat', cursive;
+  font-size: 16px;
+  color: var(--faded-ink);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.mode-toggle-btn.active {
+  background: var(--ink);
+  color: #fff;
+}
+
+.stats-counter {
+  font-family: 'Caveat', cursive;
+  font-size: 16px;
+  color: var(--faded-ink);
+}
+
+/* ==========================================================================
+   POEM PAGES / SECTIONS
+   ========================================================================== */
+
+.poems-container {
+  position: relative;
+  width: 100%;
+}
+
+.poem-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 90px 20px;
+  position: relative;
+  transition: opacity 0.4s ease;
+}
+
+/* Individual Atmosphere Palettes */
+.page-earbud   { background: linear-gradient(175deg, #f7efe4 0%, #ede0cf 60%, #e2ceb8 100%); }
+.page-calculator { background: linear-gradient(160deg, #ede7f3 0%, #ddd5eb 60%, #cec4e0 100%); }
+.page-entity   { background: linear-gradient(145deg, #e9f2e9 0%, #d4e4d4 60%, #c4d7c4 100%); }
+.page-moon     { background: linear-gradient(155deg, #131326 0%, #201e3e 60%, #2d2650 100%); color: #e6edfa; }
+.page-night    { background: linear-gradient(145deg, #151522 0%, #231d30 60%, #30263c 100%); color: #ebdcf7; }
+.page-railway  { background: linear-gradient(165deg, #ece4dc 0%, #ded4c6 60%, #cebeac 100%); }
+.page-drop     { background: linear-gradient(155deg, #deecf5 0%, #cadfe9 60%, #b8d2de 100%); }
+
+/* THE POEM CARD */
+.poem-card {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 3px;
+  padding: 56px 48px 64px;
+  max-width: 690px;
+  width: 100%;
+  position: relative;
+  box-shadow:
+    2px 2px 0 rgba(139, 100, 60, 0.1),
+    6px 6px 0 rgba(139, 100, 60, 0.05),
+    0 25px 65px rgba(25, 20, 15, 0.12);
+  transition: transform 0.6s var(--ease-journal), opacity 0.6s ease;
+  z-index: 10;
+}
+
+/* Dark page card overrides */
+.page-moon .poem-card,
+.page-night .poem-card {
+  background: rgba(26, 26, 44, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+/* Ruled paper lined texture inside card */
+.poem-card::before {
+  content: '';
+  position: absolute;
+  inset: 56px 48px 64px;
+  background-image: repeating-linear-gradient(
+    0deg, transparent, transparent 27px, rgba(100, 80, 50, 0.065) 28px
+  );
+  pointer-events: none;
+}
+.page-moon .poem-card::before,
+.page-night .poem-card::before {
+  background-image: repeating-linear-gradient(
+    0deg, transparent, transparent 27px, rgba(255, 255, 255, 0.045) 28px
+  );
+}
+
+/* Washi Tape Accent Strips */
+.tape {
+  position: absolute;
+  width: 65px;
+  height: 24px;
+  border-radius: 2px;
+  opacity: 0.78;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  pointer-events: none;
+  z-index: 20;
+}
+.tape-tl { top: -12px; left: 32px; transform: rotate(-3.5deg); background: var(--tape-yellow); }
+.tape-tr { top: -12px; right: 32px; transform: rotate(3deg); background: var(--tape-blue); }
+.tape-bl { bottom: -12px; left: 40px; transform: rotate(2.5deg); background: var(--tape-pink); }
+.tape-br { bottom: -12px; right: 40px; transform: rotate(-2deg); background: var(--tape-sage); }
+
+/* Poem Number & Mood Tag */
+.poem-header-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 15;
+}
+
+.poem-tag {
+  font-family: 'Caveat', cursive;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--cream);
+  background: var(--faded-ink);
+  padding: 2px 12px;
+  border-radius: 2px;
+  display: inline-block;
+  box-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+}
+.page-calculator .poem-tag { background: #6050a0; }
+.page-entity .poem-tag   { background: #406040; }
+.page-moon .poem-tag     { background: rgba(100, 130, 200, 0.6); color: #fff; }
+.page-night .poem-tag    { background: rgba(150, 100, 200, 0.55); color: #fff; }
+.page-railway .poem-tag  { background: #7a6050; }
+.page-drop .poem-tag     { background: #305060; }
+
+/* Poem Quick Interactive Toolstrip (Heart, Speak, Copy, Card, Margin Note) */
+.poem-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tool-icon-btn {
+  background: transparent;
+  border: 1px solid rgba(139, 100, 60, 0.2);
+  color: var(--faded-ink);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 15px;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+.page-moon .tool-icon-btn,
+.page-night .tool-icon-btn {
+  border-color: rgba(255,255,255,0.2);
+  color: rgba(255,255,255,0.8);
+}
+
+.tool-icon-btn:hover {
+  background: rgba(201, 168, 130, 0.25);
+  transform: scale(1.12);
+}
+.tool-icon-btn.liked {
+  color: var(--rust);
+  border-color: var(--rust);
+  background: rgba(175, 93, 60, 0.15);
+}
+.tool-icon-btn.speaking {
+  color: var(--sage);
+  border-color: var(--sage);
+  animation: pulseSpeaking 1s infinite alternate;
+}
+@keyframes pulseSpeaking {
+  from { transform: scale(1); }
+  to { transform: scale(1.15); }
+}
+
+/* POEM TITLE */
+.poem-title {
+  font-size: clamp(38px, 6.5vw, 62px);
+  line-height: 1.1;
+  margin-bottom: 6px;
+  position: relative;
+  z-index: 5;
+}
+
+.page-earbud .poem-title     { font-family: 'Dancing Script', cursive; color: #3a2a1a; }
+.page-calculator .poem-title { font-family: 'Kalam', cursive; font-weight: 700; color: #3a2e50; }
+.page-entity .poem-title     { font-family: 'Satisfy', cursive; color: #1e3a1e; }
+.page-moon .poem-title       { font-family: 'Caveat', cursive; font-weight: 700; color: #e0ecff; }
+.page-night .poem-title      { font-family: 'Dancing Script', cursive; font-weight: 700; color: #eddffc; }
+.page-railway .poem-title    { font-family: 'Kalam', cursive; font-weight: 700; color: #2a2018; }
+.page-drop .poem-title       { font-family: 'Satisfy', cursive; color: #153245; }
+
+/* Underline Divider */
+.title-underline {
+  height: 3px;
+  width: 60%;
+  border-radius: 2px;
+  margin-bottom: 28px;
+  position: relative;
+  z-index: 5;
+}
+.page-earbud .title-underline     { background: linear-gradient(90deg, #c8a070, transparent); }
+.page-calculator .title-underline { background: linear-gradient(90deg, #8878c0, transparent); }
+.page-entity .title-underline     { background: linear-gradient(90deg, #70a870, transparent); }
+.page-moon .title-underline       { background: linear-gradient(90deg, #7090d0, transparent); }
+.page-night .title-underline      { background: linear-gradient(90deg, #9070c0, transparent); }
+.page-railway .title-underline    { background: linear-gradient(90deg, #a08060, transparent); }
+.page-drop .title-underline       { background: linear-gradient(90deg, #5090b0, transparent); }
+
+/* STANZAS & TYPOGRAPHY */
+.stanza-group {
+  position: relative;
+  z-index: 5;
+}
+
+.stanza {
+  margin-bottom: 24px;
+  line-height: 1.95;
+  font-size: 17px;
+  letter-spacing: 0.2px;
+  transition: opacity 0.2s ease;
+}
+.stanza:last-child {
+  margin-bottom: 0;
+}
+
+.page-earbud .stanza     { font-family: 'Kalam', cursive; color: #3a2a1a; font-size: 16.5px; }
+.page-calculator .stanza { font-family: 'Patrick Hand', cursive; color: #2e2642; font-size: 17.5px; }
+.page-entity .stanza     { font-family: 'Caveat', cursive; font-size: 19px; color: #1d2c1d; }
+.page-moon .stanza       { font-family: 'Indie Flower', cursive; font-size: 17.5px; color: #cadbf2; }
+.page-night .stanza      { font-family: 'Nanum Pen Script', cursive; font-size: 20px; color: #dfd4ec; }
+.page-railway .stanza    { font-family: 'Patrick Hand', cursive; color: #2d2015; font-size: 17.5px; }
+.page-drop .stanza       { font-family: 'Caveat', cursive; font-size: 19.5px; color: #17283c; }
+
+/* Sticky Note Inset */
+.sticky-note {
+  background: rgba(255, 246, 186, 0.92);
+  padding: 14px 20px;
+  border-radius: 2px;
+  font-family: 'Caveat', cursive;
+  font-size: 16px;
+  color: #4a3a20;
+  display: inline-block;
+  margin: 14px 0 10px;
+  position: relative;
+  z-index: 5;
+  box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.08);
+  transform: rotate(-1.5deg);
+  line-height: 1.5;
+  border-left: 3px solid #e0c860;
+}
+
+/* Margin Scribbles & Notes Area */
+.margin-notes-container {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px dashed rgba(139, 100, 60, 0.2);
+  position: relative;
+  z-index: 10;
+}
+.page-moon .margin-notes-container,
+.page-night .margin-notes-container {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+.margin-note-item {
+  background: rgba(255, 249, 210, 0.85);
+  border-left: 3px solid var(--warm-tan);
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  font-family: 'Caveat', cursive;
+  font-size: 15px;
+  color: #423522;
+  border-radius: 2px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  animation: fadeIn 0.3s ease;
+}
+.margin-note-delete {
+  background: none;
+  border: none;
+  color: #999;
+  cursor: pointer;
+  font-size: 13px;
+}
+.margin-note-delete:hover {
+  color: var(--rust);
+}
+
+.add-margin-note-form {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+.add-margin-note-form input {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px dashed var(--warm-tan);
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-family: 'Caveat', cursive;
+  font-size: 15px;
+  color: var(--ink);
+  outline: none;
+}
+.page-moon .add-margin-note-form input,
+.page-night .add-margin-note-form input {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border-color: rgba(255,255,255,0.25);
+}
+.add-margin-note-form input::placeholder {
+  opacity: 0.6;
+}
+.add-margin-note-form button {
+  background: var(--warm-tan);
+  color: var(--cream);
+  border: none;
+  border-radius: 4px;
+  padding: 0 12px;
+  font-family: 'Caveat', cursive;
+  font-size: 15px;
+  cursor: pointer;
+}
+.add-margin-note-form button:hover {
+  background: var(--rust);
+}
+
+/* Author Signature */
+.sig {
+  font-family: 'Dancing Script', cursive;
+  font-size: 20px;
+  font-weight: 600;
+  margin-top: 36px;
+  opacity: 0.75;
+  position: relative;
+  z-index: 5;
+}
+
+/* Background Large Glyph Watermark */
+.bg-letter {
+  position: absolute;
+  font-family: 'Dancing Script', cursive;
+  font-size: 340px;
+  font-weight: 700;
+  opacity: 0.045;
+  top: 50%;
+  right: -25px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  line-height: 1;
+  user-select: none;
+  z-index: 1;
+}
+.page-moon .bg-letter,
+.page-night .bg-letter {
+  opacity: 0.07;
+  color: #ffffff;
+}
+
+/* Doodles and Margin scribbles */
+.doodle {
+  font-family: 'Caveat', cursive;
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+  user-select: none;
+}
+
+/* Outer Side Notes */
+.side-note {
+  position: absolute;
+  font-family: 'Caveat', cursive;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: center;
+  opacity: 0.75;
+  max-width: 110px;
+  user-select: none;
+}
+.side-note-right {
+  right: -125px;
+  top: 48%;
+  transform: translateY(-50%) rotate(4deg);
+}
+.side-note-left {
+  left: -125px;
+  top: 32%;
+  transform: translateY(-50%) rotate(-5deg);
+}
+.page-moon .side-note,
+.page-night .side-note {
+  color: rgba(220, 235, 255, 0.7);
+}
+
+/* Twinkling Scatter Stars / Dust */
+.scatter {
+  position: absolute;
+  font-size: 13px;
+  opacity: 0.35;
+  pointer-events: none;
+  z-index: 0;
+  animation: twinkle 4s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.9); }
+  50% { opacity: 0.85; transform: scale(1.2); }
+}
+
+/* Chapter Divider */
+.divider {
+  text-align: center;
+  padding: 24px;
+  font-family: 'Caveat', cursive;
+  font-size: 22px;
+  color: var(--warm-tan);
+  opacity: 0.65;
+  letter-spacing: 10px;
+  user-select: none;
+}
+
+/* ==========================================================================
+   BOOK READER / PAGE-BY-PAGE FLIP MODE
+   ========================================================================== */
+
+.book-mode-wrapper {
+  display: none;
+  max-width: 860px;
+  margin: 30px auto 60px;
+  padding: 0 20px;
+  position: relative;
+}
+.book-mode-wrapper.active {
+  display: block;
+}
+
+.book-viewport {
+  position: relative;
+  min-height: 720px;
+}
+
+.book-navigation-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24px;
+  background: var(--parchment);
+  padding: 12px 24px;
+  border-radius: 30px;
+  border: 1px dashed var(--warm-tan);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+}
+
+.book-nav-btn {
+  background: var(--ink);
+  color: var(--cream);
+  border: none;
+  font-family: 'Caveat', cursive;
+  font-size: 18px;
+  padding: 6px 18px;
+  border-radius: 20px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+.book-nav-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.book-nav-btn:not(:disabled):hover {
+  background: var(--rust);
+  transform: translateY(-1px);
+}
+
+.book-page-indicator {
+  font-family: 'Caveat', cursive;
+  font-size: 18px;
+  color: var(--faded-ink);
+}
+
+/* ==========================================================================
+   STAMP TOOL (INTERACTIVE CANVAS / CLICK STAMPS)
+   ========================================================================== */
+
+.stamp-active-notice {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--cream);
+  padding: 8px 20px;
+  border-radius: 20px;
+  font-family: 'Caveat', cursive;
+  font-size: 16px;
+  z-index: 1000;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  display: none;
+  align-items: center;
+  gap: 10px;
+  animation: slideUp 0.3s ease;
+}
+.stamp-active-notice.show {
+  display: flex;
+}
+
+.placed-stamp {
+  position: absolute;
+  pointer-events: none;
+  font-family: 'Dancing Script', cursive;
+  font-size: 32px;
+  z-index: 25;
+  user-select: none;
+  animation: stampPop 0.25s var(--ease-journal);
+}
+@keyframes stampPop {
+  0% { transform: scale(2) rotate(15deg); opacity: 0; }
+  100% { opacity: 0.85; }
+}
+
+/* ==========================================================================
+   MODAL DIALOGS (FAVORITES DRAWER, POEM CARD GENERATOR)
+   ========================================================================== */
+
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 15, 10, 0.65);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.modal-backdrop.open {
+  display: flex;
+  opacity: 1;
+}
+
+.modal-card {
+  background: var(--cream);
+  border: 2px dashed var(--warm-tan);
+  border-radius: 6px;
+  box-shadow: var(--shadow-deep);
+  max-width: 620px;
+  width: 100%;
+  padding: 32px 28px;
+  position: relative;
+  max-height: 90vh;
+  overflow-y: auto;
+  transform: scale(0.96);
+  transition: transform 0.25s var(--ease-journal);
+}
+.modal-backdrop.open .modal-card {
+  transform: scale(1);
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: var(--faded-ink);
+  cursor: pointer;
+  line-height: 1;
+}
+
+.modal-title {
+  font-family: 'Dancing Script', cursive;
+  font-size: 32px;
+  margin-bottom: 12px;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Card Generator Canvas Preview */
+.canvas-preview-wrap {
+  text-align: center;
+  margin: 18px 0;
+  background: #eee;
+  padding: 12px;
+  border-radius: 4px;
+}
+#poemCanvas {
+  max-width: 100%;
+  height: auto;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+  border-radius: 2px;
+}
+
+/* Toast Notifications */
+.toast-notice {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--ink);
+  color: var(--cream);
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-family: 'Caveat', cursive;
+  font-size: 16px;
+  box-shadow: var(--shadow-deep);
+  z-index: 3000;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: all 0.3s var(--ease-journal);
+  pointer-events: none;
+}
+.toast-notice.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   FOOTER
+   ========================================================================== */
+
+.app-footer {
+  background: var(--ink);
+  color: var(--parchment);
+  text-align: center;
+  padding: 60px 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.footer-quote {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(32px, 6vw, 48px);
+  color: var(--blush);
+  margin-bottom: 12px;
+}
+
+.footer-sub {
+  font-family: 'Caveat', cursive;
+  font-size: 20px;
+  opacity: 0.8;
+  max-width: 500px;
+  margin: 0 auto 24px;
+}
+
+.footer-links {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.footer-links a {
+  color: var(--warm-tan);
+  text-decoration: none;
+  font-family: 'Caveat', cursive;
+  font-size: 17px;
+  transition: color 0.2s;
+}
+.footer-links a:hover {
+  color: #fff;
+}
+
+.footer-credits {
+  font-size: 13px;
+  opacity: 0.5;
+  font-family: 'Patrick Hand', cursive;
+  letter-spacing: 0.5px;
+}
+
+/* Instagram Integration */
+.insta-header-btn {
+  text-decoration: none;
+  font-weight: 600;
+  color: var(--rust) !important;
+  border-color: rgba(175, 93, 60, 0.3) !important;
+}
+.insta-header-btn:hover {
+  background: rgba(175, 93, 60, 0.12) !important;
+  border-color: var(--rust) !important;
+}
+
+.hero-insta-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-family: 'Caveat', cursive;
+  font-size: 19px;
+  color: var(--rust);
+  text-decoration: none;
+  padding: 4px 16px;
+  border: 1px dashed var(--warm-tan);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.5);
+  transition: all 0.25s ease;
+}
+.hero-insta-link:hover {
+  background: #fff;
+  border-color: var(--rust);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(175, 93, 60, 0.15);
+}
+
+.footer-social {
+  margin: 10px auto 24px;
+}
+.insta-footer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px dashed var(--warm-tan);
+  color: var(--cream);
+  text-decoration: none;
+  font-family: 'Caveat', cursive;
+  font-size: 20px;
+  transition: all 0.25s ease;
+}
+.insta-footer-badge strong {
+  color: var(--blush);
+  font-family: 'Patrick Hand', cursive;
+  font-size: 19px;
+}
+.insta-footer-badge:hover {
+  background: var(--rust);
+  border-color: var(--rust);
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* ==========================================================================
+   ANIMATIONS & RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  .poem-card {
+    opacity: 0;
+    transform: translateY(35px);
+  }
+  .poem-card.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 900px) {
+  .side-note {
+    display: none;
+  }
+}
+
+@media (max-width: 650px) {
+  .nav-container {
+    flex-wrap: wrap;
+  }
+  .filter-scroll-wrapper {
+    order: 3;
+    width: 100%;
+    margin-top: 4px;
+  }
+  .poem-card {
+    padding: 38px 22px 48px;
+  }
+  .poem-card::before {
+    inset: 38px 22px 48px;
+  }
+  .bg-letter {
+    font-size: 170px;
+    right: -10px;
+  }
+  .tape {
+    width: 48px;
+    height: 18px;
+  }
+}
+
+@media print {
+  .app-header,
+  .reading-progress-bar,
+  .hero-cta-buttons,
+  .poem-toolbar,
+  .margin-notes-container,
+  .doodle,
+  .ambient-panel,
+  .view-mode-bar {
+    display: none !important;
+  }
+  .poem-page {
+    page-break-after: always;
+    padding: 20px 0;
+    min-height: auto;
+    background: none !important;
+  }
+  .poem-card {
+    box-shadow: none !important;
+    border: 1px solid #ddd !important;
+    max-width: 100% !important;
+  }
+}
